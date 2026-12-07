@@ -5,26 +5,32 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const topic = String(body?.topic || "").trim() || "Cute baby bear adventure";
     const ratio = body?.ratio === "16:9" ? "16:9" : "9:16";
+    const modelName =
+      typeof body?.model_name === "string" && body.model_name.trim()
+        ? body.model_name.trim()
+        : "kling-v1-6";
 
     const apiKey = process.env.KLING_API_KEY;
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "KLING_API_KEY Vercel Environment Variables ga kiritilmagan!" },
+        {
+          success: false,
+          message: "KLING_API_KEY Vercel Environment Variables ga kiritilmagan!",
+        },
         { status: 500 }
       );
     }
 
-    // Kling AI Video Generation API Request
     const response = await fetch("https://api.klingai.com/v1/videos/text2video", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model_name: "kling-v1",
-        prompt: `3d pixar style animated video, ${topic}, high detail, vibrant colors, ${ratio} vertical cinematic framing, 8k`,
+        model_name: modelName,
+        prompt: `3d pixar style animated video, ${topic}, high detail, vibrant colors, ${ratio} cinematic framing, 8k`,
         aspect_ratio: ratio,
         duration: "5",
       }),
@@ -36,19 +42,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         success: false,
         message: data.message || "Kling API xatoligi",
+        modelUsed: modelName,
         data,
       });
     }
 
     return NextResponse.json({
       success: true,
+      modelUsed: modelName,
       taskId: data.data?.task_id,
       videoUrl: data.data?.video_url || null,
-      message: "Video generasiya vazifasi Kling AI platformasiga yuborildi!",
+      message: "Video generatsiya vazifasi Kling AI platformasiga yuborildi!",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : "Noma'lum xatolik";
     return NextResponse.json(
-      { error: "Server xatoligi: " + error.message },
+      { success: false, message: "Server xatoligi: " + msg },
       { status: 500 }
     );
   }
