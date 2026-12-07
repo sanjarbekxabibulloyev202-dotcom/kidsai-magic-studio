@@ -1,73 +1,79 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { NextRequest, NextResponse } from "next/server";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const VISA_CARD = "4187 8000 0133 7245";
+const RECIPIENT = "Sanjarbek Xabibullayev";
 
-export async function POST(req: Request) {
+async function sendTelegramMessage(chatId: number | string, text: string) {
+  if (!TELEGRAM_BOT_TOKEN) {
+    console.error("TELEGRAM_BOT_TOKEN is missing in environment variables");
+    return;
+  }
+
+  const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      parse_mode: "HTML",
+    }),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Telegram sendMessage failed:", response.status, errorText);
+  }
+}
+
+export async function POST(req: NextRequest) {
   try {
     const update = await req.json();
+    const message = update?.message;
 
-    // 1. /start bosilganda karta rekvizitlarini yuborish
-    if (update.message && update.message.text === '/start') {
-      const tgUserId = update.message.chat.id;
-      const startText =
-        `✨ *KidsAI Magic Studio — USD ($) Payment Bot*\n\n` +
-        `💳 Visa: \`4187 8000 0133 7245\` (Agrobank)\n` +
-        `👤 Recipient: Sanjarbek Xabibullayev\n` +
-        `💵 Price: $10 USD (50 Credits / Kredit)\n\n` +
-        `🇬🇧 1. Transfer $10 to the Visa card above.\n` +
-        `2. Send the payment screenshot to this chat.\n` +
-        `3. Credits will be added within 5 minutes!\n\n` +
-        `🇺🇿 1. $10 ni yuqoridagi Visa kartaga o'tkazing.\n` +
-        `2. To'lov chekini shu chatga yuboring.\n` +
-        `3. Kreditlar 5 daqiqada balansingizga qo'shiladi!`;
-
-      await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: tgUserId, text: startText, parse_mode: 'Markdown' }),
-      });
-
+    if (!message || !message.chat?.id) {
       return NextResponse.json({ ok: true });
     }
 
-    // 2. Telegram Stars pre-checkout tasdiqlash
-    if (update.pre_checkout_query) {
-      const queryId = update.pre_checkout_query.id;
-      await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/answerPreCheckoutQuery`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pre_checkout_query_id: queryId, ok: true }),
-      });
-      return NextResponse.json({ ok: true });
-    }
+    const chatId = message.chat.id;
+    const text = typeof message.text === "string" ? message.text.trim() : "";
 
-    // 3. Muvaffaqiyatli to'lovdan so'ng kredit qo'shish
-    if (update.message && update.message.successful_payment) {
-      const tgUserId = update.message.from.id;
-      const addedCredits = 50;
+    if (text === "/start") {
+      const replyText = [
+        "✨ <b>KidsAI Magic Studio — USD ($) Payment Bot</b>",
+        "",
+        `💳 <b>Visa:</b> <code>${VISA_CARD}</code> (Agrobank)`,
+        `👤 <b>Recipient:</b> ${RECIPIENT}`,
+        "💵 <b>Price:</b> $10 USD (50 Credits / Kredit)",
+        "",
+        "🇬🇧 <b>How to pay:</b>",
+        "1. Transfer $10 to the Visa card above.",
+        "2. Send the payment screenshot to this chat.",
+        "3. Credits will be added within 5 minutes!",
+        "",
+        "🇺🇿 <b>To'lov tartibi:</b>",
+        "1. $10 ni yuqoridagi Visa kartaga o'tkazing.",
+        "2. To'lov chekini shu chatga yuboring.",
+        "3. Kreditlar 5 daqiqada balansingizga qo'shiladi!",
+      ].join("\n");
 
-      const { error } = await supabase.rpc('add_credits_by_telegram', {
-        tg_id: tgUserId,
-        credit_amount: addedCredits,
-      });
-
-      const text = error
-        ? "⚠️ Kredit qo'shishda xatolik yuz berdi."
-        : `🎉 **To'lov o'tdi!** Profilingizga **+${addedCredits} kredit** avtomatik qo'shildi!`;
-
-      await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: tgUserId, text, parse_mode: 'Markdown' }),
-      });
+      await sendTelegramMessage(chatId, replyText);
     }
 
     return NextResponse.json({ ok: true });
-  } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+  } catch (error) {
+    console.error("Webhook error:", error);
+    // Telegram qayta-qayta urinishini kamaytirish uchun 200 yoki 500 qaytarish mumkin
+    return NextResponse.json({ ok: false }, { status: 500 });
   }
+}
+
+export async function GET() {
+  return NextResponse.json({
+    ok: true,
+    message: "Telegram webhook endpoint is active.",
+  });
 }
