@@ -3,54 +3,67 @@
 import React, { useState } from "react";
 
 type Lang = "uz" | "en";
+type AspectRatio = "9:16" | "16:9";
 
-interface StoryPreset {
-  id: number;
-  titleUz: string;
-  titleEn: string;
-  sceneUz: string;
-  sceneEn: string;
-  promptEn: string;
+interface VideoShot {
+  shotNumber: number;
+  duration: string;
+  visualUz: string;
+  visualEn: string;
+  voiceoverUz: string;
+  voiceoverEn: string;
+  aiPrompt: string;
 }
 
-const STORY_PRESETS: StoryPreset[] = [
-  {
-    id: 1,
-    titleUz: "Kichik Ayiqchaning Sehrli O'rmoni",
-    titleEn: "Little Bear's Magic Forest",
-    sceneUz: "Yorqin quyosh nuri tushib turgan yashil o'rmonda kichik ayiqcha kamalak sari yo'l oladi.",
-    sceneEn: "A cute baby bear sets off toward a rainbow in a sun-drenched green forest.",
-    promptEn:
-      "3d pixar style bright colorful scene for children's cartoon toon flix, cute baby bear with a tiny cap in a magical rainbow green forest, warm sunlight, cinematic lighting, 8k",
-  },
-  {
-    id: 2,
-    titleUz: "Yulduzlar Sari Kosmik Sayohat",
-    titleEn: "Space Journey to the Stars",
-    sceneUz: "Kichik kosmonavt bolakay rang-barang sayyoralar orasida quvnoq sayohat qiladi.",
-    sceneEn: "A cheerful young explorer travels past colorful planets in friendly space.",
-    promptEn:
-      "3d animated children's story scene, friendly kid astronaut floating past colorful cute planets and smiling stars, vibrant blue and purple sky, pixar style, 8k",
-  },
-  {
-    id: 3,
-    titleUz: "Dengiz Tubidagi Qiziqarli Sarguzasht",
-    titleEn: "Underwater Coral Adventure",
-    sceneUz: "Marjon riflari orasida oltin baliqcha va quvnoq dengiz jonzotlari do'stlashadi.",
-    sceneEn: "A golden fish and friendly sea creatures explore bright coral reefs together.",
-    promptEn:
-      "3d pixar style underwater children's animation, cute golden fish swimming near glowing colorful coral reef, sunbeams through clear ocean water, high detail, 8k",
-  },
-  {
-    id: 4,
-    titleUz: "Bulutlar Ustidagi Sehrli Qal'a",
-    titleEn: "Castle Above the Clouds",
-    sceneUz: "Oq bulutlar ustida joylashgan ertaknamo qal'ada quvnoq do'stlar uchrashadi.",
-    sceneEn: "Friendly animal companions meet at a whimsical castle floating on soft clouds.",
-    promptEn:
-      "3d cartoon children's storybook illustration, magical castle on fluffy white clouds at golden hour, cute animal friends, warm pastel colors, pixar style, 8k",
-  },
-];
+function buildVideoShots(
+  topic: string,
+  ratio: AspectRatio,
+  lang: Lang
+): VideoShot[] {
+  const ratioTag =
+    ratio === "9:16"
+      ? "vertical 9:16 framing for tiktok reels youtube shorts"
+      : "wide 16:9 cinematic framing for youtube";
+
+  return [
+    {
+      shotNumber: 1,
+      duration: "0:00 - 0:04",
+      visualUz: `Diqqatni tortadigan kirish kadri: "${topic}" mavzusidagi bosh qahramon yorqin muhitda paydo bo'ladi.`,
+      visualEn: `Strong hook shot: main character for "${topic}" enters a vibrant, eye-catching scene.`,
+      voiceoverUz: `Ko'pchilik buni bilmaydi, lekin "${topic}" ortida qiziqarli sir bor...`,
+      voiceoverEn: `Most people miss this, but "${topic}" has a surprising twist...`,
+      aiPrompt: `3d pixar style high detail animation, ${topic}, expressive character hook moment, dramatic lighting, ${ratioTag}, 8k`,
+    },
+    {
+      shotNumber: 2,
+      duration: "0:04 - 0:09",
+      visualUz: `Harakat rivoji: qahramon yangi muhitda harakatlanadi, kamera dinamik siljiydi.`,
+      visualEn: `Action progression: character moves through the environment with smooth camera motion.`,
+      voiceoverUz: `Birinchi qadamda eng muhim detalga e'tibor qaratish kerak.`,
+      voiceoverEn: `The first step is focusing on the most important detail.`,
+      aiPrompt: `3d animated cinematic shot, ${topic} action sequence, dynamic camera movement, rich colors, ${ratioTag}, 8k`,
+    },
+    {
+      shotNumber: 3,
+      duration: "0:09 - 0:15",
+      visualUz: `Kulminatsiya: kutilmagan burilish yoki yorqin effekt bilan asosiy g'oya ko'rsatiladi.`,
+      visualEn: `Climax moment: key highlight or surprise visual is revealed clearly.`,
+      voiceoverUz: `Aynan shu joyda hamma narsa o'zgaradi va natija ko'rinadi!`,
+      voiceoverEn: `Right here everything shifts and the main result stands out!`,
+      aiPrompt: `3d pixar style climax scene, ${topic} bright magical glow and dynamic energy, crisp focus, ${ratioTag}, 8k`,
+    },
+    {
+      shotNumber: 4,
+      duration: "0:15 - 0:20",
+      visualUz: `Yakuniy kadr: xulosa va obuna/layk chaqirig'i uchun toza, o'qishli fon.`,
+      visualEn: `Outro frame: clean, readable background for takeaway and call to action.`,
+      voiceoverUz: `Davomini ko'rish uchun sahifaga obuna bo'ling va fikringizni yozing.`,
+      voiceoverEn: `Follow for more short stories and drop your thoughts in the comments.`,
+      aiPrompt: `3d animated clean outro scene inspired by ${topic}, soft warm lighting, uncluttered focal space, ${ratioTag}, 8k`,
+    },
+  ];
+}
 
 export default function Home() {
   const [lang, setLang] = useState<Lang>("uz");
@@ -58,64 +71,74 @@ export default function Home() {
   const [userCredits, setUserCredits] = useState<number>(50);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
-  const [topic, setTopic] = useState<string>("");
-  const [selectedPreset, setSelectedPreset] = useState<StoryPreset>(STORY_PRESETS[0]);
-  const [generatedStory, setGeneratedStory] = useState<string | null>(null);
-  const [generatedPrompt, setGeneratedPrompt] = useState<string>(STORY_PRESETS[0].promptEn);
-  const [copied, setCopied] = useState<boolean>(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [topic, setTopic] = useState<string>("Kichik ayiqchaning kosmik sayohati");
+  const [platform, setPlatform] = useState<"YouTube" | "Instagram" | "TikTok">("TikTok");
+  const [ratio, setRatio] = useState<AspectRatio>("9:16");
+  const [shots, setShots] = useState<VideoShot[]>(() =>
+    buildVideoShots("Kichik ayiqchaning kosmik sayohati", "9:16", "uz")
+  );
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const handleCreateStoryAndPrompt = (e: React.FormEvent) => {
+  const handlePlatformChange = (nextPlatform: "YouTube" | "Instagram" | "TikTok") => {
+    setPlatform(nextPlatform);
+    const nextRatio: AspectRatio = nextPlatform === "YouTube" ? "16:9" : "9:16";
+    setRatio(nextRatio);
+    const cleanTopic = topic.trim() || "Kichik ayiqchaning kosmik sayohati";
+    setShots(buildVideoShots(cleanTopic, nextRatio, lang));
+  };
+
+  const handleGenerateVideoPack = (e: React.FormEvent) => {
     e.preventDefault();
-    setStatusMessage(null);
+    setNotice(null);
 
     if (userCredits < 2) {
-      setStatusMessage(
+      setNotice(
         lang === "uz"
-          ? "Kredit yetarli emas (2 Kredit kerak). '+ Kredit Olish' tugmasidan balansni to'ldiring."
-          : "Not enough credits (2 Credits required). Top up via '+ Get Credits'."
+          ? "Video paket yaratish uchun 2 Kredit kerak. Pastdagi '+ Kredit Olish' orqali balansni to'ldiring."
+          : "Generating a video pack requires 2 Credits. Top up via '+ Get Credits' below."
       );
       return;
     }
 
-    const cleanTopic = topic.trim() || (lang === "uz" ? selectedPreset.titleUz : selectedPreset.titleEn);
     setUserCredits((prev) => Math.max(0, prev - 2));
-
-    if (lang === "uz") {
-      setGeneratedStory(
-        `«${cleanTopic}» mavzusida ertak ssenariysi tayyor: Bosh qahramon yangi do'stlari bilan qiyinchiliklarni birgalikda yengib, muhim saboq oladi. Video montaj uchun kadrlar ketma-ketligi va sahna tavsifi yaratildi.`
-      );
-      setGeneratedPrompt(
-        `3d pixar style bright colorful children's animation scene inspired by "${cleanTopic}", cute expressive characters, magical environment, soft cinematic lighting, ultra detailed, 8k`
-      );
-    } else {
-      setGeneratedStory(
-        `Story outline ready for "${cleanTopic}": The main character teams up with new friends to solve a fun challenge and learns a positive lesson. Ready for scene breakdown and video editing.`
-      );
-      setGeneratedPrompt(
-        `3d pixar style bright colorful children's animation scene inspired by "${cleanTopic}", cute expressive characters, magical environment, soft cinematic lighting, ultra detailed, 8k`
-      );
-    }
-    setCopied(false);
+    const cleanTopic = topic.trim() || (lang === "uz" ? "Qiziqarli qisqa video" : "Engaging short video");
+    setShots(buildVideoShots(cleanTopic, ratio, lang));
+    setCopiedIndex(null);
   };
 
-  const handleSelectPreset = (preset: StoryPreset) => {
-    setSelectedPreset(preset);
-    setTopic(lang === "uz" ? preset.titleUz : preset.titleEn);
-    setGeneratedStory(lang === "uz" ? preset.sceneUz : preset.sceneEn);
-    setGeneratedPrompt(preset.promptEn);
-    setStatusMessage(null);
-    setCopied(false);
-  };
-
-  const handleCopyPrompt = async () => {
+  const handleCopyPrompt = async (text: string, idx: number) => {
     try {
-      await navigator.clipboard.writeText(generatedPrompt);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(text);
+      setCopiedIndex(idx);
+      setTimeout(() => setCopiedIndex(null), 1800);
     } catch {
-      setCopied(false);
+      setCopiedIndex(null);
     }
+  };
+
+  const handleDownloadScript = () => {
+    const cleanTopic = topic.trim() || "Video Script";
+    const lines: string[] = [
+      `Platform: ${platform} (${ratio})`,
+      `Topic: ${cleanTopic}`,
+      `========================================`,
+      ...shots.flatMap((s) => [
+        `Shot #${s.shotNumber} [${s.duration}]`,
+        `Visual: ${lang === "uz" ? s.visualUz : s.visualEn}`,
+        `Voiceover: ${lang === "uz" ? s.voiceoverUz : s.voiceoverEn}`,
+        `AI Prompt: ${s.aiPrompt}`,
+        `----------------------------------------`,
+      ]),
+    ];
+
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${platform.toLowerCase()}-video-pack.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -126,7 +149,7 @@ export default function Home() {
       <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/10 backdrop-blur-md bg-slate-900/60 z-20 gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-xl font-bold">
-            🪄
+            🎬
           </div>
           <div>
             <h1 className="text-xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
@@ -134,8 +157,8 @@ export default function Home() {
             </h1>
             <p className="text-xs text-slate-400">
               {lang === "uz"
-                ? "Bolalar Ertaklari, Sahnalar va Kredit Tizimi"
-                : "Children's Stories, Scene Prompts & Credits"}
+                ? "YouTube, Instagram & TikTok Video Ssenariy va Prompt Studiyasi"
+                : "YouTube, Instagram & TikTok Video Script & Prompt Studio"}
             </p>
           </div>
         </div>
@@ -193,74 +216,77 @@ export default function Home() {
       </header>
 
       {/* MAIN */}
-      <main className="max-w-5xl mx-auto px-6 py-10 flex-1 flex flex-col items-center z-10 w-full">
-        <div className="text-center max-w-3xl mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-4">
+      <main className="max-w-5xl mx-auto px-6 py-8 flex-1 flex flex-col items-center z-10 w-full space-y-6">
+        <div className="text-center max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-3">
             <span>
               {lang === "uz"
-                ? "✨ O'zbek & Ingliz tillarida • Ssenariy va Rasm Prompt Studiyasi"
-                : "✨ Bilingual UZ & EN • Story & Scene Prompt Studio"}
+                ? "📱 YouTube Shorts • Instagram Reels • TikTok uchun Tayyor Kadrlar"
+                : "📱 Ready Shots for YouTube Shorts • Instagram Reels • TikTok"}
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-3 bg-gradient-to-r from-white via-slate-200 to-purple-200 bg-clip-text text-transparent leading-tight">
+          <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-2 bg-gradient-to-r from-white via-slate-200 to-purple-200 bg-clip-text text-transparent leading-tight">
             {lang === "uz"
-              ? "Bolalar Uchun 3D Hikoya va Sahna Promptlari!"
-              : "3D Children's Stories & Scene Prompts!"}
+              ? "Qisqa Videolar Uchun Ssenariy va AI Prompt Generatori"
+              : "Short-Form Video Script & AI Prompt Generator"}
           </h2>
 
           <p className="text-slate-400 text-sm sm:text-base">
             {lang === "uz"
-              ? "Mavzu kiriting yoki tayyor shablonlardan tanlang — har bir yaratish 2 Kredit sarflaydi."
-              : "Enter a topic or pick a preset — each generation uses 2 Credits."}
+              ? "Platformani tanlang, mavzu yozing — 4 ta kadr, diktor matni va AI video promptlar tayyor bo'ladi."
+              : "Pick a platform and topic to get 4 timed shots, voiceover lines, and AI prompts."}
           </p>
         </div>
 
-        {/* TAYYOR SHABLONLAR */}
-        <div className="w-full max-w-3xl grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-          {STORY_PRESETS.map((preset) => {
-            const active = selectedPreset.id === preset.id;
-            return (
+        {/* PLATFORM + FORMAT TANLASH */}
+        <div className="w-full flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-white/10 p-4 rounded-2xl">
+          <div className="flex items-center gap-2 flex-wrap">
+            {(["TikTok", "Instagram", "YouTube"] as const).map((item) => (
               <button
-                key={preset.id}
+                key={item}
                 type="button"
-                onClick={() => handleSelectPreset(preset)}
-                className={`p-4 rounded-2xl border text-left transition ${
-                  active
-                    ? "bg-purple-950/50 border-purple-400/70"
-                    : "bg-slate-900/80 border-white/10 hover:border-purple-500/40"
+                onClick={() => handlePlatformChange(item)}
+                className={`px-4 py-2 rounded-xl text-xs font-extrabold transition ${
+                  platform === item
+                    ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white"
+                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
                 }`}
               >
-                <p className="text-xs font-extrabold text-purple-300">
-                  #{preset.id} • {lang === "uz" ? preset.titleUz : preset.titleEn}
-                </p>
-                <p className="text-xs text-slate-400 mt-1">
-                  {lang === "uz" ? preset.sceneUz : preset.sceneEn}
-                </p>
+                {item}
               </button>
-            );
-          })}
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-slate-400 font-bold">
+              {lang === "uz" ? "Format:" : "Aspect:"}
+            </span>
+            <span className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              {ratio} {ratio === "9:16" ? "(Reels / Shorts / TikTok)" : "(YouTube)"}
+            </span>
+          </div>
         </div>
 
-        {/* FORMA */}
-        <form onSubmit={handleCreateStoryAndPrompt} className="w-full max-w-2xl mb-6">
-          <div className="relative flex items-center bg-slate-900/90 border-2 border-purple-500/40 focus-within:border-purple-400 rounded-2xl p-2 shadow-2xl">
+        {/* MAVZU KIRITISH FORMASI */}
+        <form onSubmit={handleGenerateVideoPack} className="w-full">
+          <div className="flex flex-col sm:flex-row gap-2.5 bg-slate-900/90 border-2 border-purple-500/40 focus-within:border-purple-400 rounded-2xl p-2 shadow-2xl">
             <input
               type="text"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder={
                 lang === "uz"
-                  ? "Masalan: Kichik ayiqchaning o'rmondagi sayohati..."
-                  : "Example: Little bear's adventure in the magic forest..."
+                  ? "Video mavzusini yozing (masalan: Mushuklar haqida kulgili 20 soniyalik video)..."
+                  : "Enter video topic (e.g., Funny 20-second cat story for Reels)..."
               }
-              className="w-full bg-transparent px-4 py-3 text-white placeholder-slate-500 focus:outline-none text-sm sm:text-base"
+              className="flex-1 bg-transparent px-4 py-3 text-white placeholder-slate-500 focus:outline-none text-sm sm:text-base"
             />
             <button
               type="submit"
-              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold px-5 py-3 rounded-xl transition flex items-center gap-2 shrink-0 text-sm"
+              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0 text-sm"
             >
-              <span>{lang === "uz" ? "Yaratish" : "Generate"}</span>
+              <span>{lang === "uz" ? "Video Paket Yaratish" : "Generate Video Pack"}</span>
               <span className="text-xs bg-black/30 px-2 py-0.5 rounded-full text-amber-300">
                 2⚡
               </span>
@@ -268,49 +294,79 @@ export default function Home() {
           </div>
         </form>
 
-        {statusMessage && (
-          <div className="w-full max-w-2xl mb-5 p-3.5 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200 text-center">
-            {statusMessage}
+        {notice && (
+          <div className="w-full p-3.5 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200 text-center">
+            {notice}
           </div>
         )}
 
-        {/* NATIJA KARTASI */}
-        {(generatedStory || generatedPrompt) && (
-          <div className="w-full max-w-2xl bg-slate-900/90 border border-purple-500/30 rounded-3xl p-6 space-y-4 shadow-2xl">
-            {generatedStory && (
-              <div>
-                <p className="text-xs font-extrabold text-purple-300 uppercase mb-1">
-                  {lang === "uz" ? "Ssenariy / Tavsif" : "Story Outline"}
+        {/* YUKLAB OLISH TUGMASI */}
+        <div className="w-full flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-xs font-extrabold text-slate-300">
+            {lang === "uz"
+              ? `${platform} (${ratio}) uchun ${shots.length} ta kadr tayyor`
+              : `${shots.length} shots ready for ${platform} (${ratio})`}
+          </span>
+          <button
+            type="button"
+            onClick={handleDownloadScript}
+            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-extrabold text-emerald-300"
+          >
+            ⬇️ {lang === "uz" ? "Ssenariyni (.TXT) Yuklab Olish" : "Download Script (.TXT)"}
+          </button>
+        </div>
+
+        {/* KADRLAR RO'YXATI */}
+        <section className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+          {shots.map((shot, idx) => (
+            <div
+              key={shot.shotNumber}
+              className="p-5 rounded-3xl bg-slate-900/90 border border-white/10 space-y-3 shadow-xl flex flex-col justify-between"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-purple-300">
+                    {lang === "uz" ? `${shot.shotNumber}-Kadr` : `Shot #${shot.shotNumber}`} •{" "}
+                    {shot.duration}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPrompt(shot.aiPrompt, idx)}
+                    className="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-bold"
+                  >
+                    {copiedIndex === idx
+                      ? lang === "uz"
+                        ? "Nusxalandi ✓"
+                        : "Copied ✓"
+                      : lang === "uz"
+                      ? "Promptni nusxalash"
+                      : "Copy Prompt"}
+                  </button>
+                </div>
+
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  <strong className="text-emerald-300">
+                    {lang === "uz" ? "Kadr: " : "Visual: "}
+                  </strong>
+                  {lang === "uz" ? shot.visualUz : shot.visualEn}
                 </p>
-                <p className="text-sm text-slate-200 leading-relaxed">{generatedStory}</p>
-              </div>
-            )}
 
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold text-emerald-300">
-                  {lang === "uz" ? "3D Rasm / Video Prompt (EN)" : "3D Image / Video Prompt"}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyPrompt}
-                  className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg font-bold"
-                >
-                  {copied
-                    ? lang === "uz"
-                      ? "Nusxalandi ✓"
-                      : "Copied ✓"
-                    : lang === "uz"
-                    ? "Nusxalash"
-                    : "Copy"}
-                </button>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  <strong className="text-amber-300">
+                    {lang === "uz" ? "Matn / Ovoz: " : "Voiceover: "}
+                  </strong>
+                  {lang === "uz" ? shot.voiceoverUz : shot.voiceoverEn}
+                </p>
               </div>
-              <p className="text-xs text-slate-300 font-mono leading-relaxed break-words">
-                {generatedPrompt}
-              </p>
+
+              <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+                <p className="text-[11px] font-mono text-slate-400 break-words">
+                  {shot.aiPrompt}
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          ))}
+        </section>
       </main>
 
       {/* MODALS: TO'LOV VA SOZLAMALAR */}
@@ -329,12 +385,6 @@ export default function Home() {
                 <h3 className="text-2xl font-bold text-emerald-400">
                   💎 {lang === "uz" ? "Kredit Balansini To'ldirish" : "Top Up Credit Balance"}
                 </h3>
-                <p className="text-xs text-slate-400">
-                  {lang === "uz"
-                    ? "Qulay usulni tanlang — Asakabank orqali yoki Telegram bot orqali."
-                    : "Choose Asakabank checkout or Telegram bot."}
-                </p>
-
                 <a
                   href="https://kidsai-magic-studio.vercel.app"
                   target="_blank"
