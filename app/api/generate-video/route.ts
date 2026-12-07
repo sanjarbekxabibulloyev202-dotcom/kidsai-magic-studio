@@ -5,15 +5,16 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const topic = String(body?.topic || "").trim() || "Cute baby bear adventure";
     const ratio = body?.ratio === "16:9" ? "16:9" : "9:16";
-    
-    // Foydalanuvchi tanlagan model yoki standart ishlaydigan model
-    let modelName = typeof body?.model_name === "string" && body.model_name.trim()
-      ? body.model_name.trim()
-      : "kling-v1.5";
 
-    // Agar eski nom kelgan bo'lsa, yangisiga almashtirish
-    if (modelName === "kling-v1" || modelName === "kling-v1-6") {
-      modelName = "kling-v1.5";
+    // Kling AI rasmiy API-sida nuqtasiz chiziqchali model nomlari ishlatiladi
+    let modelName =
+      typeof body?.model_name === "string" && body.model_name.trim()
+        ? body.model_name.trim()
+        : "kling-v1-6";
+
+    // Agar model nomida nuqta bo'lsa, uni Kling API standarti bo'yicha chiziqchaga o'giramiz
+    if (modelName === "kling-v1.5") {
+      modelName = "kling-v1-5";
     }
 
     const apiKey = process.env.KLING_API_KEY;
@@ -46,7 +47,6 @@ export async function POST(req: NextRequest) {
     const data = await response.json();
 
     if (!response.ok || data.code !== 0) {
-      // Agar v1.5 mos kelmasa, alternativalar bilan qayta urinib ko'rish
       return NextResponse.json({
         success: false,
         message: data.message || "Kling API xatoligi",
