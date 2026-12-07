@@ -2,126 +2,395 @@
 
 import React, { useRef, useState } from "react";
 
+type Lang = "uz" | "en";
+type CertTheme = "gold" | "magic" | "sky";
+
 interface StoryAudio {
   id: string;
-  title: string;
-  category: string;
+  titleUz: string;
+  titleEn: string;
+  categoryUz: string;
+  categoryEn: string;
   duration: string;
-  text: string;
+  textUz: string;
+  textEn: string;
+  melodyNotes: number[];
+  tempoMs: number;
+  waveType: OscillatorType;
 }
 
 interface QuizQuestion {
-  question: string;
-  options: string[];
+  questionUz: string;
+  questionEn: string;
+  optionsUz: string[];
+  optionsEn: string[];
   correctIndex: number;
-  explanation: string;
+  explanationUz: string;
+  explanationEn: string;
 }
+
+const UI_TEXT = {
+  uz: {
+    appTitle: "KidsAI Magic Studio",
+    appSubtitle: "Bolalar uchun AI Ertak va Multfilmlar Portali",
+    balanceLabel: "⚡ Balans:",
+    availableBalance: "Mavjud Balans",
+    creditsUnit: "Kredit",
+    googleLogin: "Google bilan kirish",
+    badge: "✨ Sehrli Sun'iy Intelekt Olamiga Xush Kelibsiz",
+    heroTitle: "Farzandingiz uchun ertak va multfilmlarni AI bilan yarating!",
+    heroSubtitle:
+      "Quyidagi 4 ta bo'limdan birini tanlang yoki pastki menyu ikonkalarini bosib darhol foydalaning.",
+    studioTitle: "AI Studio & Avatar",
+    studioDesc: "3D va sehrli rasm hamda avatarlar yaratish",
+    eduTitle: "Ta'lim Hub",
+    eduDesc: "Interaktiv topishmoqlar va ta'limiy darslar",
+    certTitle: "Sertifikat Maker",
+    certDesc: "Nomli rag'batlantiruvchi sehrli diplomlar",
+    audioTitle: "Audio & Allalar",
+    audioDesc: "Ertak/alla matnlari va mayin ohangli pleer",
+    buyCredits: "+ Kredit Olish",
+    navStudio: "Studio",
+    navEdu: "Ta'lim",
+    navCert: "Sertifikat",
+    navAudio: "Audio",
+    avatarMode: "🧸 Avatar",
+    sceneMode: "🌄 Rasm",
+    studioModalTitle: "🎨 AI Studio & Avatar Generator",
+    studioModalDesc: "Istalgan narsa yoki qahramonni yozing (o'zbekcha yoki inglizcha).",
+    promptPlaceholder: "Masalan: ayiq, raketa, olma, mushukcha, mashina...",
+    generateAvatarBtn: "Avatar Yaratish (5 Kredit)",
+    generateSceneBtn: "Rasm Generatsiya Qilish (5 Kredit)",
+    generatingBtn: "⏳ Yaratilmoqda...",
+    emptyPromptErr: "Iltimos, rasm yoki avatar uchun so'z yozing.",
+    noCreditsErr:
+      "Kredit yetarli emas! Pastki o'ngdagi '+ Kredit Olish' orqali balansni to'ldiring.",
+    requestLabel: "So'rov",
+    aiPromptLabel: "AI prompt",
+    eduModalTitle: "🎓 Ta'lim Hub (Interaktiv)",
+    eduModalDesc: "Fan yo'nalishini tanlang yoki mavzu yozib interaktiv savol-javob boshlang.",
+    mathTab: "🔢 Matematika",
+    engTab: "🔤 Ingliz tili",
+    natureTab: "🌿 Tabiat",
+    customTopicPlaceholder: "Ixtiyoriy mavzu (masalan: sayyoralar, mevalar)...",
+    createQuizBtn: "Interaktiv Savol Yaratish (3 Kredit)",
+    correctMsg: "✅ To'g'ri! ",
+    answerMsg: "💡 Javob: ",
+    certModalTitle: "📜 Nomli Sertifikat Maker",
+    certModalDesc:
+      "Farzandingiz ismini, yutug'ini va ramka uslubini tanlang — chiroyli diplom tayyorlanadi.",
+    childNamePlaceholder: "Farzandingiz ismi (masalan: Saodatjon)",
+    achievementPlaceholder: "Yutuq nomi",
+    defaultAchievement: "AI Ertak va Bilimlar Chempioni",
+    themeGold: "🌟 Oltin Yulduz",
+    themeMagic: "🦄 Sehrli Ertak",
+    themeSky: "🚀 Osmonga Parvoz",
+    createCertBtn: "Sertifikat Yaratish (2 Kredit)",
+    emptyNameErr: "Iltimos, farzandingiz ismini kiriting.",
+    certHeader: "✨ KidsAI Magic Studio Rasmiy Sertifikati ✨",
+    certAwardedTo: "Faxriy yorliq va sertifikat egasi:",
+    certAwardedFor: "uchun faxr bilan taqdirlanadi",
+    certSignature: "KidsAI Magic Studio • Bolalar ijodiyoti markazi",
+    certDateLabel: "Sana",
+    printCertBtn: "🖨️ Chop etish / PDF",
+    audioModalTitle: "🎵 AI Audioteka & Allalar",
+    audioModalDesc: "Tayyor ertak/allani tanlang yoki yangi mavzu yarating.",
+    newAudioPlaceholder: "Yangi ertak/alla mavzusi...",
+    createAudioBtn: "+ Yaratish (4 Kr)",
+    emptyAudioErr: "Ertak yoki alla mavzusini yozing.",
+    playingMelodyBtn: "🎶 Mayin Ohang Yangramoqda...",
+    playMelodyBtn: "▶️ Mayin Ohangni Yoqish",
+    stopBtn: "⏹ To'xtatish",
+    settingsTitle: "⚙️ Sozlamalar & Profil",
+    settingsDesc: "Kreditlaringiz va hisob sozlamalari.",
+    currentUserLabel: "Joriy foydalanuvchi:",
+    buyTitle: "💎 Kredit Balansini To'ldirish",
+    buyDesc: "O'zingizga qulay to'lov usulini tanlang:",
+    asakaTitle: "🇺🇿 Asakabank Checkout (So'm)",
+    asakaSub: "Uzcard / Humo orqali to'lov",
+    asakaBtn: "Xarid qilish",
+    visaTitle: "💳 Visa $10 USD (Telegram Bot)",
+    visaSub: "50 Kredit avtomatik qo'shiladi",
+    visaBtn: "Botga o'tish",
+  },
+  en: {
+    appTitle: "KidsAI Magic Studio",
+    appSubtitle: "AI Fairy Tales & Cartoons Portal for Kids",
+    balanceLabel: "⚡ Balance:",
+    availableBalance: "Available Balance",
+    creditsUnit: "Credits",
+    googleLogin: "Sign in with Google",
+    badge: "✨ Welcome to the Magical AI World",
+    heroTitle: "Create fairy tales and cartoons for your child with AI!",
+    heroSubtitle:
+      "Choose one of the 4 sections below or tap the bottom dock icons to start right away.",
+    studioTitle: "AI Studio & Avatar",
+    studioDesc: "Create 3D & magical images and avatars",
+    eduTitle: "Learning Hub",
+    eduDesc: "Interactive riddles and educational lessons",
+    certTitle: "Certificate Maker",
+    certDesc: "Personalized encouraging magic diplomas",
+    audioTitle: "Audio & Lullabies",
+    audioDesc: "Story/lullaby texts and gentle melody player",
+    buyCredits: "+ Get Credits",
+    navStudio: "Studio",
+    navEdu: "Learn",
+    navCert: "Certificate",
+    navAudio: "Audio",
+    avatarMode: "🧸 Avatar",
+    sceneMode: "🌄 Scene",
+    studioModalTitle: "🎨 AI Studio & Avatar Generator",
+    studioModalDesc: "Type any object or character in Uzbek or English.",
+    promptPlaceholder: "Example: bear, rocket, apple, kitten, car...",
+    generateAvatarBtn: "Create Avatar (5 Credits)",
+    generateSceneBtn: "Generate Image (5 Credits)",
+    generatingBtn: "⏳ Creating...",
+    emptyPromptErr: "Please enter a word or description.",
+    noCreditsErr:
+      "Not enough credits! Top up your balance using '+ Get Credits' at the bottom right.",
+    requestLabel: "Prompt",
+    aiPromptLabel: "AI prompt",
+    eduModalTitle: "🎓 Learning Hub (Interactive)",
+    eduModalDesc: "Pick a subject or enter a topic to start an interactive question.",
+    mathTab: "🔢 Math",
+    engTab: "🔤 English",
+    natureTab: "🌿 Nature",
+    customTopicPlaceholder: "Custom topic (e.g. planets, fruits)...",
+    createQuizBtn: "Create Interactive Question (3 Credits)",
+    correctMsg: "✅ Correct! ",
+    answerMsg: "💡 Answer: ",
+    certModalTitle: "📜 Personalized Certificate Maker",
+    certModalDesc:
+      "Enter your child's name, achievement, and frame style to generate a diploma.",
+    childNamePlaceholder: "Child's name (e.g. Saodatjon)",
+    achievementPlaceholder: "Achievement title",
+    defaultAchievement: "AI Story & Knowledge Champion",
+    themeGold: "🌟 Golden Star",
+    themeMagic: "🦄 Magic Tale",
+    themeSky: "🚀 Sky Voyager",
+    createCertBtn: "Create Certificate (2 Credits)",
+    emptyNameErr: "Please enter your child's name.",
+    certHeader: "✨ KidsAI Magic Studio Official Certificate ✨",
+    certAwardedTo: "Proudly presented to:",
+    certAwardedFor: "for outstanding achievement in",
+    certSignature: "KidsAI Magic Studio • Kids Creativity Center",
+    certDateLabel: "Date",
+    printCertBtn: "🖨️ Print / Save PDF",
+    audioModalTitle: "🎵 AI Audio Library & Lullabies",
+    audioModalDesc: "Pick a story/lullaby or create a new topic.",
+    newAudioPlaceholder: "New story or lullaby topic...",
+    createAudioBtn: "+ Create (4 Cr)",
+    emptyAudioErr: "Please enter a story or lullaby topic.",
+    playingMelodyBtn: "🎶 Gentle Melody Playing...",
+    playMelodyBtn: "▶️ Play Gentle Melody",
+    stopBtn: "⏹ Stop",
+    settingsTitle: "⚙️ Settings & Profile",
+    settingsDesc: "Your credits and account details.",
+    currentUserLabel: "Current user:",
+    buyTitle: "💎 Top Up Credit Balance",
+    buyDesc: "Choose your preferred payment method:",
+    asakaTitle: "🇺🇿 Asakabank Checkout (UZS)",
+    asakaSub: "Pay via Uzcard / Humo",
+    asakaBtn: "Buy Now",
+    visaTitle: "💳 Visa $10 USD (Telegram Bot)",
+    visaSub: "50 Credits added automatically",
+    visaBtn: "Open Bot",
+  },
+};
+
+const CERT_STYLES: Record<
+  CertTheme,
+  {
+    wrapper: string;
+    badge: string;
+    accent: string;
+    medal: string;
+  }
+> = {
+  gold: {
+    wrapper:
+      "bg-gradient-to-br from-amber-950/90 via-yellow-900/40 to-slate-950 border-2 border-amber-400/80 shadow-amber-500/20",
+    badge: "bg-amber-400/20 text-amber-200 border-amber-400/40",
+    accent: "text-amber-300",
+    medal: "🏆",
+  },
+  magic: {
+    wrapper:
+      "bg-gradient-to-br from-fuchsia-950/90 via-purple-900/40 to-slate-950 border-2 border-pink-400/80 shadow-pink-500/20",
+    badge: "bg-pink-400/20 text-pink-200 border-pink-400/40",
+    accent: "text-pink-300",
+    medal: "🪄",
+  },
+  sky: {
+    wrapper:
+      "bg-gradient-to-br from-sky-950/90 via-blue-900/40 to-slate-950 border-2 border-sky-400/80 shadow-sky-500/20",
+    badge: "bg-sky-400/20 text-sky-200 border-sky-400/40",
+    accent: "text-sky-300",
+    medal: "🌟",
+  },
+};
 
 const AUDIO_STORIES: StoryAudio[] = [
   {
     id: "1",
-    title: "Yulduzlar Sari Parvoz",
-    category: "Bolalar qo'shig'i / Ertak",
+    titleUz: "Yulduzlar Sari Parvoz",
+    titleEn: "Flight to the Stars",
+    categoryUz: "Bolalar qo'shig'i / Ertak",
+    categoryEn: "Kids Song / Fairy Tale",
     duration: "01:45",
-    text: "Yulduzlar bilan birga, parvoz etamiz ko'kka. Sehrli osmonda bizni kutmoqda mo'jiza.",
+    textUz:
+      "Yulduzlar bilan birga, parvoz etamiz ko'kka. Sehrli osmonda bizni kutmoqda mo'jiza.",
+    textEn:
+      "Together with the stars, we soar into the sky. Wonders await us in the magical night sky.",
+    melodyNotes: [392.0, 440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0],
+    tempoMs: 650,
+    waveType: "triangle",
   },
   {
     id: "2",
-    title: "Shirin Uyqu Allasi",
-    category: "Alla qo'shig'i",
+    titleUz: "Shirin Uyqu Allasi",
+    titleEn: "Sweet Sleep Lullaby",
+    categoryUz: "Alla qo'shig'i",
+    categoryEn: "Lullaby",
     duration: "02:30",
-    text: "Allayo-allo, oy chiqdi yorqin. Shirin tushlar ko'rib, uxlab qolgin tinch.",
+    textUz:
+      "Allayo-allo, oy chiqdi yorqin. Shirin tushlar ko'rib, uxlab qolgin tinch.",
+    textEn:
+      "Hush-a-bye, the bright moon has risen. Dream sweet dreams and sleep peacefully.",
+    melodyNotes: [261.63, 220.0, 246.94, 196.0, 220.0, 196.0, 174.61, 196.0],
+    tempoMs: 1150,
+    waveType: "sine",
   },
   {
     id: "3",
-    title: "Kichik Ayiqchaning Sehrli O'rmon Sarguzashtlari",
-    category: "Sarguzasht ertak",
+    titleUz: "Kichik Ayiqchaning Sehrli O'rmon Sarguzashtlari",
+    titleEn: "Little Bear's Magical Forest Adventures",
+    categoryUz: "Sarguzasht ertak",
+    categoryEn: "Adventure Story",
     duration: "02:10",
-    text: "Kichkina ayiqcha yashil o'rmonda quyoncha va kamalakni topib, quvnoq o'yin boshladi.",
+    textUz:
+      "Kichkina ayiqcha yashil o'rmonda quyoncha va kamalakni topib, quvnoq o'yin boshladi.",
+    textEn:
+      "Little bear found a bunny and a rainbow in the green forest and started a cheerful game.",
+    melodyNotes: [329.63, 392.0, 440.0, 392.0, 493.88, 523.25, 440.0, 392.0],
+    tempoMs: 750,
+    waveType: "triangle",
   },
 ];
 
 const LESSON_BANKS: Record<string, QuizQuestion[]> = {
   matematika: [
     {
-      question: "O'rmonda 4 ta quyoncha sabzi yeyotgan edi. Ularga yana 3 ta quyoncha qo'shildi. Jami nechta quyoncha bo'ldi?",
-      options: ["6 ta", "7 ta", "8 ta"],
+      questionUz:
+        "O'rmonda 4 ta quyoncha sabzi yeyotgan edi. Ularga yana 3 ta quyoncha qo'shildi. Jami nechta quyoncha bo'ldi?",
+      questionEn:
+        "4 bunnies were eating carrots in the forest. 3 more bunnies joined them. How many bunnies in total?",
+      optionsUz: ["6 ta", "7 ta", "8 ta"],
+      optionsEn: ["6", "7", "8"],
       correctIndex: 1,
-      explanation: "4 + 3 = 7 ta quyoncha bo'ladi!",
+      explanationUz: "4 + 3 = 7 ta quyoncha bo'ladi!",
+      explanationEn: "4 + 3 = 7 bunnies in total!",
     },
     {
-      question: "Ayiqchada 10 ta asal idishi bor edi, 4 tasini do'stlariga berdi. Nechta qoldi?",
-      options: ["5 ta", "6 ta", "7 ta"],
+      questionUz:
+        "Ayiqchada 10 ta asal idishi bor edi, 4 tasini do'stlariga berdi. Nechta qoldi?",
+      questionEn:
+        "Little bear had 10 honey pots and gave 4 to friends. How many are left?",
+      optionsUz: ["5 ta", "6 ta", "7 ta"],
+      optionsEn: ["5", "6", "7"],
       correctIndex: 1,
-      explanation: "10 - 4 = 6 ta asal idishi qoldi.",
+      explanationUz: "10 - 4 = 6 ta asal idishi qoldi.",
+      explanationEn: "10 - 4 = 6 honey pots left.",
     },
   ],
   ingliz: [
     {
-      question: "Ingliz tilida 'Quyon' (Rabbit) qaysi rasmga mos keladi?",
-      options: ["🐇 Rabbit", "🐻 Bear", "🦊 Fox"],
+      questionUz: "Ingliz tilida 'Quyon' qaysi so'zga mos keladi?",
+      questionEn: "Which word means 'Quyon' (bunnies) in English?",
+      optionsUz: ["🐇 Rabbit", "🐻 Bear", "🦊 Fox"],
+      optionsEn: ["🐇 Rabbit", "🐻 Bear", "🦊 Fox"],
       correctIndex: 0,
-      explanation: "'Rabbit' — quyon degani.",
+      explanationUz: "'Rabbit' — quyon degani.",
+      explanationEn: "'Rabbit' means quyon in Uzbek.",
     },
     {
-      question: "'Star' so'zining o'zbekcha ma'nosi nima?",
-      options: ["Quyosh", "Yulduz", "Bulut"],
+      questionUz: "'Star' so'zining o'zbekcha ma'nosi nima?",
+      questionEn: "What does the English word 'Star' mean?",
+      optionsUz: ["Quyosh", "Yulduz", "Bulut"],
+      optionsEn: ["Sun", "Star", "Cloud"],
       correctIndex: 1,
-      explanation: "'Star' — yulduz degani.",
+      explanationUz: "'Star' — yulduz degani.",
+      explanationEn: "'Star' is a bright light in the night sky.",
     },
   ],
   tabiat: [
     {
-      question: "Kamalakda nechta asosiy rang bo'ladi?",
-      options: ["5 ta", "7 ta", "9 ta"],
+      questionUz: "Kamalakda nechta asosiy rang bo'ladi?",
+      questionEn: "How many main colors are in a rainbow?",
+      optionsUz: ["5 ta", "7 ta", "9 ta"],
+      optionsEn: ["5", "7", "9"],
       correctIndex: 1,
-      explanation: "Kamalakda 7 ta rang bor.",
+      explanationUz: "Kamalakda 7 ta rang bor.",
+      explanationEn: "A rainbow has 7 colors.",
     },
     {
-      question: "Qaysi hayvon qishda uzoq uyquga ketadi?",
-      options: ["Ayiq", "Ot", "Tovuq"],
+      questionUz: "Qaysi hayvon qishda uzoq uyquga ketadi?",
+      questionEn: "Which animal sleeps for a long time in winter?",
+      optionsUz: ["Ayiq", "Ot", "Tovuq"],
+      optionsEn: ["Bear", "Horse", "Chicken"],
       correctIndex: 0,
-      explanation: "Ayiq qishda uxlab dam oladi.",
+      explanationUz: "Ayiq qishda uxlab dam oladi.",
+      explanationEn: "Bears hibernate during cold winter months.",
     },
   ],
 };
 
-// O'zbekcha so'zlarni aniq inglizcha promptga o'girish
-function translateUzbekToEnglishPrompt(input: string, mode: "avatar" | "scene"): string {
+function buildUniversalPrompt(input: string, mode: "avatar" | "scene"): string {
   const dictionary: Array<[RegExp, string]> = [
-    [/\bayiqcha\b|\bayiq\b/gi, "cute brown teddy bear"],
-    [/\bquyoncha\b|\bquyon\b/gi, "cute white rabbit"],
-    [/\bmushukcha\b|\bmushuk\b/gi, "cute kitten"],
-    [/\bkuchukcha\b|\bkuchuk\b|\bit\b/gi, "cute puppy"],
-    [/\bsher\b/gi, "cute baby lion"],
-    [/\btulki\b/gi, "cute orange fox"],
-    [/\bbo'ri\b|\bbori\b/gi, "cute wolf cub"],
-    [/\bot\b|\botcha\b/gi, "cute pony"],
-    [/\bfil\b/gi, "cute baby elephant"],
-    [/\bqush\b|\bqushcha\b/gi, "cute little bird"],
-    [/\bsabzi\b/gi, "eating a fresh carrot"],
-    [/\basal\b/gi, "honey pot"],
-    [/\bo'rmon\b|\bormon\b/gi, "magical green forest"],
-    [/\byulduz\b|\byulduzlar\b/gi, "glowing stars and night sky"],
-    [/\boy\b/gi, "smiling crescent moon"],
-    [/\bkamalak\b/gi, "colorful rainbow"],
-    [/\bqizcha\b|\bqiz\b/gi, "cute little girl"],
-    [/\bbolakay\b|\bbola\b/gi, "cute little boy"],
+    [/\bayiqcha\b|\bayiq\b/gi, "brown bear"],
+    [/\bquyoncha\b|\bquyon\b/gi, "white rabbit"],
+    [/\bmushukcha\b|\bmushuk\b/gi, "kitten"],
+    [/\bkuchukcha\b|\bkuchuk\b|\bit\b/gi, "puppy"],
+    [/\bsher\b/gi, "baby lion"],
+    [/\btulki\b/gi, "orange fox"],
+    [/\bbo'ri\b|\bbori\b/gi, "wolf"],
+    [/\bot\b|\botcha\b/gi, "horse"],
+    [/\bfil\b/gi, "elephant"],
+    [/\bqush\b|\bqushcha\b/gi, "bird"],
+    [/\basalarisi\b|\basalar\b|\bari\b/gi, "bee"],
+    [/\bsabzi\b/gi, "carrot"],
+    [/\bolma\b/gi, "red apple"],
+    [/\bbanan\b/gi, "banana"],
+    [/\bmashina\b|\bavtomobil\b/gi, "toy car"],
+    [/\braketa\b/gi, "space rocket"],
+    [/\buy\b/gi, "cozy house"],
+    [/\bdaraxt\b/gi, "tree"],
+    [/\bgul\b/gi, "flower"],
+    [/\bo'rmon\b|\bormon\b/gi, "forest"],
+    [/\byulduz\b|\byulduzlar\b/gi, "stars"],
+    [/\boy\b/gi, "moon"],
+    [/\bquyosh\b/gi, "sun"],
+    [/\bkamalak\b/gi, "rainbow"],
+    [/\bqizcha\b|\bqiz\b/gi, "girl"],
+    [/\bbolakay\b|\bbola\b/gi, "boy"],
   ];
 
-  let translated = input.toLowerCase();
+  let subject = input.trim().toLowerCase();
   for (const [pattern, replacement] of dictionary) {
-    translated = translated.replace(pattern, replacement);
+    subject = subject.replace(pattern, replacement);
   }
 
   if (mode === "avatar") {
-    return `3d pixar style cute character avatar portrait, centered head and shoulders, ${translated}, clean soft background, big friendly eyes, high quality render`;
+    return `${subject}, cute 3d cartoon character style, bright colors, clean background, high detail`;
   }
 
-  return `3d pixar style children storybook illustration, ${translated}, vibrant colors, warm lighting, high detail`;
+  return `${subject}, cute 3d children illustration style, vibrant colors, clear subject, high detail`;
 }
 
 export default function Home() {
+  const [lang, setLang] = useState<Lang>("uz");
+  const t = UI_TEXT[lang];
+
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const [userCredits, setUserCredits] = useState<number>(50);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
@@ -143,13 +412,13 @@ export default function Home() {
 
   // 3. Sertifikat Maker state
   const [childName, setChildName] = useState<string>("");
-  const [achievementTitle, setAchievementTitle] = useState<string>(
-    "AI Ertak va Bilimlar Chempioni"
-  );
+  const [achievementTitle, setAchievementTitle] = useState<string>("");
+  const [certTheme, setCertTheme] = useState<CertTheme>("gold");
   const [generatedCert, setGeneratedCert] = useState<{
     name: string;
     achievement: string;
     date: string;
+    theme: CertTheme;
   } | null>(null);
   const [certError, setCertError] = useState<string | null>(null);
 
@@ -171,9 +440,7 @@ export default function Home() {
   const spendCredits = (cost: number, setErr: (msg: string | null) => void) => {
     setErr(null);
     if (userCredits < cost) {
-      setErr(
-        `Kredit yetarli emas (${cost} kredit kerak). Pastki o'ngdagi '+ Kredit Olish' orqali balansni to'ldiring.`
-      );
+      setErr(t.noCreditsErr);
       return false;
     }
     setUserCredits((prev) => Math.max(0, prev - cost));
@@ -185,13 +452,13 @@ export default function Home() {
     setStudioError(null);
     const cleanPrompt = promptText.trim();
     if (!cleanPrompt) {
-      setStudioError("Iltimos, avatar yoki rasm uchun so'z yozing (masalan: ayiq).");
+      setStudioError(t.emptyPromptErr);
       return;
     }
     if (!spendCredits(5, setStudioError)) return;
 
     setIsGenerating(true);
-    const englishPrompt = translateUzbekToEnglishPrompt(cleanPrompt, studioMode);
+    const englishPrompt = buildUniversalPrompt(cleanPrompt, studioMode);
     setUsedEnglishPrompt(englishPrompt);
 
     const encoded = encodeURIComponent(englishPrompt);
@@ -219,14 +486,21 @@ export default function Home() {
     const cleanCustom = customQuizPrompt.trim();
     if (cleanCustom) {
       setActiveQuiz({
-        question: `"${cleanCustom}" mavzusida savol: Bolalar uchun eng muhim qoida qaysi?`,
-        options: [
-          "Do'stona va qiziquvchan bo'lish",
+        questionUz: `"${cleanCustom}" mavzusida savol: Bolalar uchun eng muhim odat qaysi?`,
+        questionEn: `Question about "${cleanCustom}": What is a helpful habit for kids?`,
+        optionsUz: [
+          "Qiziquvchan va izlanuvchan bo'lish",
           "Shoshilib xato qilish",
-          "Yordam so'ramaslik",
+          "Savol bermaslik",
+        ],
+        optionsEn: [
+          "Being curious and exploring",
+          "Rushing without checking",
+          "Never asking questions",
         ],
         correctIndex: 0,
-        explanation: `"${cleanCustom}" bo'yicha qiziquvchanlik va do'stlik eng yaxshi natija beradi!`,
+        explanationUz: `"${cleanCustom}" mavzusida savol berish va o'rganish eng foydali odat!`,
+        explanationEn: `Asking questions and exploring "${cleanCustom}" helps you learn best!`,
       });
       return;
     }
@@ -241,16 +515,17 @@ export default function Home() {
     setCertError(null);
     const cleanName = childName.trim();
     if (!cleanName) {
-      setCertError("Iltimos, farzandingiz ismini kiriting.");
+      setCertError(t.emptyNameErr);
       return;
     }
     if (!spendCredits(2, setCertError)) return;
 
-    const today = new Date().toLocaleDateString("uz-UZ");
+    const today = new Date().toLocaleDateString(lang === "uz" ? "uz-UZ" : "en-US");
     setGeneratedCert({
       name: cleanName,
-      achievement: achievementTitle.trim() || "AI Ertak va Bilimlar Chempioni",
+      achievement: achievementTitle.trim() || t.defaultAchievement,
       date: today,
+      theme: certTheme,
     });
   };
 
@@ -273,18 +548,21 @@ export default function Home() {
   const playGentleLullabyMelody = (story: StoryAudio) => {
     stopAudioPlayback();
     setSelectedStory(story);
+    const title = lang === "uz" ? story.titleUz : story.titleEn;
     setAudioNotice(
-      "Qurilmada tabiiy o'zbekcha ovoz (TTS) cheklanganligi sababli mayin alla/ertak ohangi yoqildi va matn quyida ko'rsatildi."
+      lang === "uz"
+        ? `"${title}" uchun alohida kuy va tezlik yoqildi.`
+        : `Custom melody and tempo started for "${title}".`
     );
 
     try {
       const AudioContextClass =
-        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioContextClass();
       audioCtxRef.current = ctx;
 
-      // Mayin pentatonik notalar (Hz)
-      const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66];
+      const notes = story.melodyNotes;
       let step = 0;
 
       const playTone = (freq: number) => {
@@ -293,18 +571,18 @@ export default function Home() {
         const osc = audioCtxRef.current.createOscillator();
         const gain = audioCtxRef.current.createGain();
 
-        osc.type = "sine";
+        osc.type = story.waveType;
         osc.frequency.setValueAtTime(freq, now);
 
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.exponentialRampToValueAtTime(0.06, now + 0.15);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + story.tempoMs / 1000 + 0.15);
 
         osc.connect(gain);
         gain.connect(audioCtxRef.current.destination);
 
         osc.start(now);
-        osc.stop(now + 1.15);
+        osc.stop(now + story.tempoMs / 1000 + 0.2);
       };
 
       playTone(notes[0]);
@@ -313,7 +591,7 @@ export default function Home() {
       melodyTimerRef.current = window.setInterval(() => {
         step = (step + 1) % notes.length;
         playTone(notes[step]);
-      }, 950);
+      }, story.tempoMs);
     } catch {
       setIsPlayingMelody(false);
     }
@@ -323,22 +601,33 @@ export default function Home() {
     setAudioError(null);
     const cleanTopic = customAudioPrompt.trim();
     if (!cleanTopic) {
-      setAudioError("Ertak yoki alla mavzusini yozing (masalan: oy va yulduzlar allasi).");
+      setAudioError(t.emptyAudioErr);
       return;
     }
     if (!spendCredits(4, setAudioError)) return;
 
+    const isLullaby = /alla|uyqu|lullaby|sleep/i.test(cleanTopic);
     const newStory: StoryAudio = {
       id: String(Date.now()),
-      title: cleanTopic,
-      category: "AI Ertak / Alla Matni",
+      titleUz: cleanTopic,
+      titleEn: cleanTopic,
+      categoryUz: isLullaby ? "Alla qo'shig'i" : "AI Ertak",
+      categoryEn: isLullaby ? "Lullaby" : "AI Story",
       duration: "01:30",
-      text: `Sehrli kechada "${cleanTopic}" haqida chiroyli ertak boshlanadi. Yulduzlar porlab, barcha bolalarga quvonch va shirin tushlar ulashadi.`,
+      textUz: `Sehrli kechada "${cleanTopic}" haqida chiroyli hikoya boshlanadi. Yulduzlar porlab, barcha bolalarga quvonch va tinchlik ulashadi.`,
+      textEn: `A gentle tale about "${cleanTopic}" begins in the magical evening. Stars shine brightly and bring joy and peace.`,
+      melodyNotes: isLullaby
+        ? [261.63, 220.0, 246.94, 196.0, 220.0, 196.0, 174.61, 196.0]
+        : [349.23, 392.0, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63],
+      tempoMs: isLullaby ? 1100 : 720,
+      waveType: isLullaby ? "sine" : "triangle",
     };
 
     setStories((prev) => [newStory, ...prev]);
     playGentleLullabyMelody(newStory);
   };
+
+  const activeCertStyle = CERT_STYLES[generatedCert?.theme || certTheme];
 
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between selection:bg-purple-500 selection:text-white font-sans relative overflow-hidden">
@@ -348,24 +637,49 @@ export default function Home() {
       <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
       {/* TOP HEADER */}
-      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/10 backdrop-blur-md bg-slate-900/60 z-20">
+      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/10 backdrop-blur-md bg-slate-900/60 z-20 gap-3 flex-wrap">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-xl font-bold shadow-lg shadow-purple-500/30">
             🪄
           </div>
           <div>
             <h1 className="text-xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
-              KidsAI Magic Studio
+              {t.appTitle}
             </h1>
-            <p className="text-xs text-slate-400">Bolalar uchun AI Ertak va Multfilmlar Portali</p>
+            <p className="text-xs text-slate-400">{t.appSubtitle}</p>
           </div>
         </div>
 
-        {/* TOP RIGHT: CREDITS & GOOGLE LOGIN */}
-        <div className="flex items-center gap-4">
+        {/* TOP RIGHT: LANGUAGE SWITCH, CREDITS & GOOGLE LOGIN */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center bg-slate-800/90 p-1 rounded-xl border border-white/10">
+            <button
+              onClick={() => setLang("uz")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition ${
+                lang === "uz"
+                  ? "bg-purple-600 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              UZ
+            </button>
+            <button
+              onClick={() => setLang("en")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-extrabold transition ${
+                lang === "en"
+                  ? "bg-purple-600 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
           <div className="hidden sm:flex items-center gap-2 bg-slate-800/80 px-4 py-2 rounded-full border border-purple-500/30 shadow-inner">
-            <span className="text-amber-400 text-sm font-semibold">⚡ Balans:</span>
-            <span className="text-white font-bold text-base">{userCredits} Kredit</span>
+            <span className="text-amber-400 text-sm font-semibold">{t.balanceLabel}</span>
+            <span className="text-white font-bold text-base">
+              {userCredits} {t.creditsUnit}
+            </span>
           </div>
 
           {!isLoggedIn ? (
@@ -391,7 +705,7 @@ export default function Home() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              Google bilan kirish
+              {t.googleLogin}
             </button>
           ) : (
             <div className="flex items-center gap-3">
@@ -401,7 +715,7 @@ export default function Home() {
               <button
                 onClick={() => setActiveTab("settings")}
                 className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                title="Sozlamalar"
+                title={t.settingsTitle}
               >
                 ⚙️
               </button>
@@ -413,16 +727,14 @@ export default function Home() {
       {/* MAIN HERO CONTENT */}
       <main className="max-w-6xl mx-auto px-6 py-12 flex-1 flex flex-col items-center justify-center text-center z-10">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-6">
-          <span>✨ Sehrli Sun'iy Intelekt Olamiga Xush Kelibsiz</span>
+          <span>{t.badge}</span>
         </div>
 
         <h2 className="text-4xl sm:text-6xl font-black tracking-tight mb-6 bg-gradient-to-r from-white via-slate-200 to-purple-200 bg-clip-text text-transparent max-w-3xl leading-tight">
-          Farzandingiz uchun ertak va multfilmlarni AI bilan yarating!
+          {t.heroTitle}
         </h2>
 
-        <p className="text-slate-400 text-base sm:text-lg max-w-2xl mb-10">
-          Quyidagi 4 ta bo'limdan birini tanlang yoki pastki menyu ikonkalarini bosib darhol foydalaning.
-        </p>
+        <p className="text-slate-400 text-base sm:text-lg max-w-2xl mb-10">{t.heroSubtitle}</p>
 
         {/* QUICK ACCESS CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-5xl">
@@ -433,8 +745,8 @@ export default function Home() {
             <div className="w-12 h-12 rounded-2xl bg-purple-500/20 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
               🎨
             </div>
-            <h3 className="text-lg font-bold text-white mb-1">AI Studio & Avatar</h3>
-            <p className="text-xs text-slate-400">3D va sehrli rasm hamda avatarlar yaratish</p>
+            <h3 className="text-lg font-bold text-white mb-1">{t.studioTitle}</h3>
+            <p className="text-xs text-slate-400">{t.studioDesc}</p>
           </div>
 
           <div
@@ -444,8 +756,8 @@ export default function Home() {
             <div className="w-12 h-12 rounded-2xl bg-blue-500/20 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
               🎓
             </div>
-            <h3 className="text-lg font-bold text-white mb-1">Ta'lim Hub</h3>
-            <p className="text-xs text-slate-400">Interaktiv topishmoqlar va ta'limiy darslar</p>
+            <h3 className="text-lg font-bold text-white mb-1">{t.eduTitle}</h3>
+            <p className="text-xs text-slate-400">{t.eduDesc}</p>
           </div>
 
           <div
@@ -455,8 +767,8 @@ export default function Home() {
             <div className="w-12 h-12 rounded-2xl bg-pink-500/20 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
               📜
             </div>
-            <h3 className="text-lg font-bold text-white mb-1">Sertifikat Maker</h3>
-            <p className="text-xs text-slate-400">Nomli rag'batlantiruvchi sehrli diplomlar</p>
+            <h3 className="text-lg font-bold text-white mb-1">{t.certTitle}</h3>
+            <p className="text-xs text-slate-400">{t.certDesc}</p>
           </div>
 
           <div
@@ -466,8 +778,8 @@ export default function Home() {
             <div className="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">
               🎵
             </div>
-            <h3 className="text-lg font-bold text-white mb-1">Audio & Allalar</h3>
-            <p className="text-xs text-slate-400">Ertak/alla matnlari va mayin ohangli pleer</p>
+            <h3 className="text-lg font-bold text-white mb-1">{t.audioTitle}</h3>
+            <p className="text-xs text-slate-400">{t.audioDesc}</p>
           </div>
         </div>
       </main>
@@ -489,10 +801,8 @@ export default function Home() {
             {/* 1. AI STUDIO & AVATAR */}
             {activeTab === "studio" && (
               <div>
-                <h3 className="text-2xl font-bold text-purple-400 mb-2">🎨 AI Studio & Avatar Generator</h3>
-                <p className="text-slate-300 text-sm mb-3">
-                  Rejimni tanlang va qahramonni yozing (masalan: <span className="text-purple-300 font-semibold">ayiq</span>).
-                </p>
+                <h3 className="text-2xl font-bold text-purple-400 mb-2">{t.studioModalTitle}</h3>
+                <p className="text-slate-300 text-sm mb-3">{t.studioModalDesc}</p>
 
                 <div className="flex gap-2 mb-3">
                   <button
@@ -503,7 +813,7 @@ export default function Home() {
                         : "bg-slate-950 border-slate-700 text-slate-300"
                     }`}
                   >
-                    🧸 Avatar (Portret)
+                    {t.avatarMode}
                   </button>
                   <button
                     onClick={() => setStudioMode("scene")}
@@ -513,7 +823,7 @@ export default function Home() {
                         : "bg-slate-950 border-slate-700 text-slate-300"
                     }`}
                   >
-                    🌄 Ertak Sahna Rasmi
+                    {t.sceneMode}
                   </button>
                 </div>
 
@@ -521,7 +831,7 @@ export default function Home() {
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
                   className="w-full h-24 bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm mb-3 text-white"
-                  placeholder="Masalan: ayiq yoki quyoncha sabzi yeyayotgani..."
+                  placeholder={t.promptPlaceholder}
                 />
 
                 {studioError && (
@@ -534,23 +844,25 @@ export default function Home() {
                   className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 disabled:opacity-60 rounded-xl font-bold hover:opacity-90 transition"
                 >
                   {isGenerating
-                    ? "⏳ Yaratilmoqda..."
+                    ? t.generatingBtn
                     : studioMode === "avatar"
-                    ? "Avatar Yaratish (5 Kredit)"
-                    : "Rasm Generatsiya Qilish (5 Kredit)"}
+                    ? t.generateAvatarBtn
+                    : t.generateSceneBtn}
                 </button>
 
                 {generatedImageUrl && (
                   <div className="mt-4 p-3 bg-slate-950 rounded-2xl border border-purple-500/30">
                     <img
                       src={generatedImageUrl}
-                      alt={promptText || "Yaratilgan avatar/rasm"}
+                      alt={promptText || "AI image"}
                       className="w-full h-64 object-cover rounded-xl mb-2"
                     />
-                    <p className="text-xs text-white font-semibold">So'rov: {promptText}</p>
+                    <p className="text-xs text-white font-semibold">
+                      {t.requestLabel}: {promptText}
+                    </p>
                     {usedEnglishPrompt && (
                       <p className="text-[11px] text-slate-400 mt-1 break-words">
-                        AI prompt: {usedEnglishPrompt}
+                        {t.aiPromptLabel}: {usedEnglishPrompt}
                       </p>
                     )}
                   </div>
@@ -561,16 +873,14 @@ export default function Home() {
             {/* 2. TA'LIM HUB */}
             {activeTab === "education" && (
               <div>
-                <h3 className="text-2xl font-bold text-blue-400 mb-2">🎓 Ta'lim Hub (Interaktiv)</h3>
-                <p className="text-slate-300 text-sm mb-4">
-                  Fan yo'nalishini tanlang yoki mavzu yozib interaktiv savol-javob boshlang.
-                </p>
+                <h3 className="text-2xl font-bold text-blue-400 mb-2">{t.eduModalTitle}</h3>
+                <p className="text-slate-300 text-sm mb-4">{t.eduModalDesc}</p>
 
                 <div className="flex gap-2 mb-3 flex-wrap">
                   {[
-                    { key: "matematika", label: "🔢 Matematika" },
-                    { key: "ingliz", label: "🔤 Ingliz tili" },
-                    { key: "tabiat", label: "🌿 Tabiat" },
+                    { key: "matematika", label: t.mathTab },
+                    { key: "ingliz", label: t.engTab },
+                    { key: "tabiat", label: t.natureTab },
                   ].map((item) => (
                     <button
                       key={item.key}
@@ -590,7 +900,7 @@ export default function Home() {
                   type="text"
                   value={customQuizPrompt}
                   onChange={(e) => setCustomQuizPrompt(e.target.value)}
-                  placeholder="Ixtiyoriy mavzu (masalan: sayyoralar yoki hayvonlar)..."
+                  placeholder={t.customTopicPlaceholder}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm mb-3 text-white"
                 />
 
@@ -602,33 +912,37 @@ export default function Home() {
                   onClick={handleStartLesson}
                   className="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold text-sm transition mb-4"
                 >
-                  Interaktiv Savol Yaratish (3 Kredit)
+                  {t.createQuizBtn}
                 </button>
 
                 {activeQuiz && (
                   <div className="p-4 bg-slate-950 rounded-2xl border border-blue-500/30 space-y-3">
-                    <p className="text-sm font-bold text-white">{activeQuiz.question}</p>
+                    <p className="text-sm font-bold text-white">
+                      {lang === "uz" ? activeQuiz.questionUz : activeQuiz.questionEn}
+                    </p>
                     <div className="space-y-2">
-                      {activeQuiz.options.map((opt, idx) => (
-                        <button
-                          key={opt}
-                          onClick={() => setSelectedAnswer(idx)}
-                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold border transition ${
-                            selectedAnswer === idx
-                              ? idx === activeQuiz.correctIndex
-                                ? "bg-emerald-600/30 border-emerald-400 text-emerald-200"
-                                : "bg-rose-600/30 border-rose-400 text-rose-200"
-                              : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      ))}
+                      {(lang === "uz" ? activeQuiz.optionsUz : activeQuiz.optionsEn).map(
+                        (opt, idx) => (
+                          <button
+                            key={opt}
+                            onClick={() => setSelectedAnswer(idx)}
+                            className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+                              selectedAnswer === idx
+                                ? idx === activeQuiz.correctIndex
+                                  ? "bg-emerald-600/30 border-emerald-400 text-emerald-200"
+                                  : "bg-rose-600/30 border-rose-400 text-rose-200"
+                                : "bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        )
+                      )}
                     </div>
                     {selectedAnswer !== null && (
                       <p className="text-xs text-blue-300 font-medium pt-1">
-                        {selectedAnswer === activeQuiz.correctIndex ? "✅ To'g'ri! " : "💡 Javob: "}
-                        {activeQuiz.explanation}
+                        {selectedAnswer === activeQuiz.correctIndex ? t.correctMsg : t.answerMsg}
+                        {lang === "uz" ? activeQuiz.explanationUz : activeQuiz.explanationEn}
                       </p>
                     )}
                   </div>
@@ -639,16 +953,36 @@ export default function Home() {
             {/* 3. SERTIFIKAT MAKER */}
             {activeTab === "certificate" && (
               <div>
-                <h3 className="text-2xl font-bold text-pink-400 mb-2">📜 Nomli Sertifikat Maker</h3>
-                <p className="text-slate-300 text-sm mb-4">
-                  Farzandingiz ismini va yutug'ini kiriting — tayyor sertifikat yaratiladi.
-                </p>
+                <h3 className="text-2xl font-bold text-pink-400 mb-2">{t.certModalTitle}</h3>
+                <p className="text-slate-300 text-sm mb-3">{t.certModalDesc}</p>
+
+                <div className="grid grid-cols-3 gap-2 mb-3">
+                  {(
+                    [
+                      { key: "gold", label: t.themeGold },
+                      { key: "magic", label: t.themeMagic },
+                      { key: "sky", label: t.themeSky },
+                    ] as Array<{ key: CertTheme; label: string }>
+                  ).map((item) => (
+                    <button
+                      key={item.key}
+                      onClick={() => setCertTheme(item.key)}
+                      className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition ${
+                        certTheme === item.key
+                          ? "bg-pink-600 border-pink-300 text-white"
+                          : "bg-slate-950 border-slate-700 text-slate-300"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
 
                 <input
                   type="text"
                   value={childName}
                   onChange={(e) => setChildName(e.target.value)}
-                  placeholder="Farzandingiz ismi (masalan: Saodatjon)"
+                  placeholder={t.childNamePlaceholder}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm mb-3 text-white"
                 />
 
@@ -656,7 +990,7 @@ export default function Home() {
                   type="text"
                   value={achievementTitle}
                   onChange={(e) => setAchievementTitle(e.target.value)}
-                  placeholder="Yutuq nomi"
+                  placeholder={t.achievementPlaceholder}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm mb-3 text-white"
                 />
 
@@ -668,17 +1002,54 @@ export default function Home() {
                   onClick={handleCreateCertificate}
                   className="w-full py-3 bg-pink-600 hover:bg-pink-500 rounded-xl font-bold text-sm transition mb-4"
                 >
-                  Sertifikat Yaratish (2 Kredit)
+                  {t.createCertBtn}
                 </button>
 
                 {generatedCert && (
-                  <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/20 via-pink-500/20 to-purple-600/20 border-2 border-amber-400/50 text-center space-y-2">
-                    <p className="text-[11px] uppercase tracking-widest text-amber-300 font-bold">
-                      ✨ KidsAI Magic Studio Sertifikati ✨
-                    </p>
-                    <p className="text-xl font-black text-white">{generatedCert.name}</p>
-                    <p className="text-xs text-slate-200">{generatedCert.achievement} uchun taqdirlanadi</p>
-                    <p className="text-[11px] text-slate-400 pt-1">Sana: {generatedCert.date}</p>
+                  <div className="space-y-3">
+                    <div
+                      className={`p-6 rounded-3xl text-center shadow-xl relative overflow-hidden ${activeCertStyle.wrapper}`}
+                    >
+                      <div className="flex justify-center mb-2">
+                        <span
+                          className={`text-[10px] uppercase tracking-widest font-extrabold px-3 py-1 rounded-full border ${activeCertStyle.badge}`}
+                        >
+                          {t.certHeader}
+                        </span>
+                      </div>
+
+                      <div className="text-3xl my-2">{activeCertStyle.medal}</div>
+
+                      <p className="text-[11px] text-slate-300 mb-1">{t.certAwardedTo}</p>
+                      <p className={`text-2xl font-black tracking-wide mb-2 ${activeCertStyle.accent}`}>
+                        {generatedCert.name}
+                      </p>
+
+                      <div className="w-24 h-0.5 bg-white/20 mx-auto my-2"></div>
+
+                      <p className="text-xs text-slate-200 font-medium">
+                        {t.certAwardedFor}{" "}
+                        <span className="font-bold text-white">“{generatedCert.achievement}”</span>
+                      </p>
+
+                      <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-300">
+                        <span>{t.certSignature}</span>
+                        <span>
+                          {t.certDateLabel}: {generatedCert.date}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        if (typeof window !== "undefined") {
+                          window.print();
+                        }
+                      }}
+                      className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 border border-white/15 rounded-xl text-xs font-bold text-white transition"
+                    >
+                      {t.printCertBtn}
+                    </button>
                   </div>
                 )}
               </div>
@@ -687,24 +1058,22 @@ export default function Home() {
             {/* 4. AUDIO & ALLALAR */}
             {activeTab === "audio" && (
               <div>
-                <h3 className="text-2xl font-bold text-amber-400 mb-2">🎵 AI Audioteka & Allalar</h3>
-                <p className="text-slate-300 text-sm mb-3">
-                  Tayyor ertak/allani tanlang yoki yangi mavzu yarating.
-                </p>
+                <h3 className="text-2xl font-bold text-amber-400 mb-2">{t.audioModalTitle}</h3>
+                <p className="text-slate-300 text-sm mb-3">{t.audioModalDesc}</p>
 
                 <div className="flex gap-2 mb-3">
                   <input
                     type="text"
                     value={customAudioPrompt}
                     onChange={(e) => setCustomAudioPrompt(e.target.value)}
-                    placeholder="Yangi ertak/alla mavzusi..."
+                    placeholder={t.newAudioPlaceholder}
                     className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
                   />
                   <button
                     onClick={handleGenerateCustomAudio}
                     className="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition shrink-0"
                   >
-                    + Yaratish (4 Kr)
+                    {t.createAudioBtn}
                   </button>
                 </div>
 
@@ -730,9 +1099,12 @@ export default function Home() {
                       }`}
                     >
                       <div>
-                        <p className="text-sm font-bold text-white">{story.title}</p>
+                        <p className="text-sm font-bold text-white">
+                          {lang === "uz" ? story.titleUz : story.titleEn}
+                        </p>
                         <p className="text-xs text-slate-400">
-                          {story.category} • {story.duration}
+                          {(lang === "uz" ? story.categoryUz : story.categoryEn)} •{" "}
+                          {story.duration}
                         </p>
                       </div>
                       <span className="text-lg">🎵</span>
@@ -742,22 +1114,26 @@ export default function Home() {
 
                 <div className="p-4 bg-slate-950 rounded-2xl border border-amber-500/20">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-bold text-amber-300">{selectedStory.title}</span>
+                    <span className="text-sm font-bold text-amber-300">
+                      {lang === "uz" ? selectedStory.titleUz : selectedStory.titleEn}
+                    </span>
                     <span className="text-xs text-slate-400">{selectedStory.duration}</span>
                   </div>
-                  <p className="text-xs text-slate-200 mb-3 leading-relaxed">{selectedStory.text}</p>
+                  <p className="text-xs text-slate-200 mb-3 leading-relaxed">
+                    {lang === "uz" ? selectedStory.textUz : selectedStory.textEn}
+                  </p>
                   <div className="flex gap-2">
                     <button
                       onClick={() => playGentleLullabyMelody(selectedStory)}
                       className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition"
                     >
-                      {isPlayingMelody ? "🎶 Mayin Ohang Yangramoqda..." : "▶️ Mayin Ohangni Yoqish"}
+                      {isPlayingMelody ? t.playingMelodyBtn : t.playMelodyBtn}
                     </button>
                     <button
                       onClick={stopAudioPlayback}
                       className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs transition"
                     >
-                      ⏹ To'xtatish
+                      {t.stopBtn}
                     </button>
                   </div>
                 </div>
@@ -767,12 +1143,14 @@ export default function Home() {
             {/* SOZLAMALAR */}
             {activeTab === "settings" && (
               <div>
-                <h3 className="text-2xl font-bold text-slate-200 mb-2">⚙️ Sozlamalar & Profil</h3>
-                <p className="text-slate-400 text-sm mb-4">Kreditlaringiz va hisob sozlamalari.</p>
+                <h3 className="text-2xl font-bold text-slate-200 mb-2">{t.settingsTitle}</h3>
+                <p className="text-slate-400 text-sm mb-4">{t.settingsDesc}</p>
                 <div className="bg-slate-950 p-4 rounded-xl mb-4 border border-slate-800">
-                  <p className="text-xs text-slate-400">Joriy foydalanuvchi:</p>
+                  <p className="text-xs text-slate-400">{t.currentUserLabel}</p>
                   <p className="font-bold text-sm">Sanjarbek Xabibullayev</p>
-                  <p className="text-xs text-purple-400 mt-2">Kredit Balansi: {userCredits} Kredit</p>
+                  <p className="text-xs text-purple-400 mt-2">
+                    {t.balanceLabel} {userCredits} {t.creditsUnit}
+                  </p>
                 </div>
               </div>
             )}
@@ -780,8 +1158,8 @@ export default function Home() {
             {/* KREDIT OLISH */}
             {activeTab === "buy" && (
               <div>
-                <h3 className="text-2xl font-bold text-emerald-400 mb-2">💎 Kredit Balansini To'ldirish</h3>
-                <p className="text-slate-300 text-sm mb-4">O'zingizga qulay to'lov usulini tanlang:</p>
+                <h3 className="text-2xl font-bold text-emerald-400 mb-2">{t.buyTitle}</h3>
+                <p className="text-slate-300 text-sm mb-4">{t.buyDesc}</p>
 
                 <div className="space-y-3">
                   <a
@@ -791,11 +1169,11 @@ export default function Home() {
                     className="flex items-center justify-between p-4 bg-emerald-600/20 border border-emerald-500/40 rounded-2xl hover:bg-emerald-600/30 transition"
                   >
                     <div>
-                      <p className="font-bold text-sm text-emerald-300">🇺🇿 Asakabank Checkout (So'm)</p>
-                      <p className="text-xs text-slate-400">Uzcard / Humo orqali to'lov</p>
+                      <p className="font-bold text-sm text-emerald-300">{t.asakaTitle}</p>
+                      <p className="text-xs text-slate-400">{t.asakaSub}</p>
                     </div>
                     <span className="text-xs bg-emerald-500 text-slate-950 font-extrabold px-2 py-1 rounded">
-                      Xarid qilish
+                      {t.asakaBtn}
                     </span>
                   </a>
 
@@ -806,11 +1184,11 @@ export default function Home() {
                     className="flex items-center justify-between p-4 bg-blue-600/20 border border-blue-500/40 rounded-2xl hover:bg-blue-600/30 transition"
                   >
                     <div>
-                      <p className="font-bold text-sm text-blue-300">💳 Visa $10 USD (Telegram Bot)</p>
-                      <p className="text-xs text-slate-400">50 Kredit avtomatik qo'shiladi</p>
+                      <p className="font-bold text-sm text-blue-300">{t.visaTitle}</p>
+                      <p className="text-xs text-slate-400">{t.visaSub}</p>
                     </div>
                     <span className="text-xs bg-blue-500 text-white font-extrabold px-2 py-1 rounded">
-                      Botga o'tish
+                      {t.visaBtn}
                     </span>
                   </a>
                 </div>
@@ -827,54 +1205,50 @@ export default function Home() {
           <button
             onClick={() => setActiveTab("studio")}
             className="p-3 hover:bg-purple-500/20 rounded-xl transition flex flex-col items-center gap-1 group"
-            title="AI Studio"
+            title={t.navStudio}
           >
             <span className="text-xl group-hover:scale-125 transition-transform">🎨</span>
-            <span className="text-[10px] text-slate-400 font-medium">Studio</span>
+            <span className="text-[10px] text-slate-400 font-medium">{t.navStudio}</span>
           </button>
 
           <button
             onClick={() => setActiveTab("education")}
             className="p-3 hover:bg-blue-500/20 rounded-xl transition flex flex-col items-center gap-1 group"
-            title="Ta'lim Hub"
+            title={t.navEdu}
           >
             <span className="text-xl group-hover:scale-125 transition-transform">🎓</span>
-            <span className="text-[10px] text-slate-400 font-medium">Ta'lim</span>
+            <span className="text-[10px] text-slate-400 font-medium">{t.navEdu}</span>
           </button>
 
           <button
             onClick={() => setActiveTab("certificate")}
             className="p-3 hover:bg-pink-500/20 rounded-xl transition flex flex-col items-center gap-1 group"
-            title="Sertifikat Maker"
+            title={t.navCert}
           >
             <span className="text-xl group-hover:scale-125 transition-transform">📜</span>
-            <span className="text-[10px] text-slate-400 font-medium">Sertifikat</span>
+            <span className="text-[10px] text-slate-400 font-medium">{t.navCert}</span>
           </button>
 
           <button
             onClick={() => setActiveTab("audio")}
             className="p-3 hover:bg-amber-500/20 rounded-xl transition flex flex-col items-center gap-1 group"
-            title="Audio & Allalar"
+            title={t.navAudio}
           >
             <span className="text-xl group-hover:scale-125 transition-transform">🎵</span>
-            <span className="text-[10px] text-slate-400 font-medium">Audio</span>
+            <span className="text-[10px] text-slate-400 font-medium">{t.navAudio}</span>
           </button>
         </div>
 
         {/* RIGHT: BOTTOM BALANCE & BUY CREDITS BUTTON */}
         <div className="flex items-center gap-3 mx-auto sm:mx-0">
           <div className="text-right">
-            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Mavjud Balans</p>
-            <p className="text-sm font-extrabold text-amber-400">{userCredits} Kredit</p>
+            <p className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+              {t.availableBalance}
+            </p>
+            <p className="text-sm font-extrabold text-amber-400">
+              {userCredits} {t.creditsUnit}
+            </p>
           </div>
           <button
             onClick={() => setActiveTab("buy")}
-            className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs transition shadow-lg shadow-emerald-500/20 hover:scale-105"
-          >
-            + Kredit Olish
-          </button>
-        </div>
-      </footer>
-    </div>
-  );
-}
+            className="bg-gradient-to-r from-emerald-500 to-teal-500
