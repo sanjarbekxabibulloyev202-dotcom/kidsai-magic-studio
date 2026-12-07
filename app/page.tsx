@@ -1,3 +1,4 @@
+TypeScript
 "use client";
 
 import React, { useRef, useState } from "react";
@@ -31,8 +32,8 @@ interface CartoonItem {
   id: number;
   titleUz: string;
   titleEn: string;
-  tagUz: string;
-  tagEn: string;
+  tagUz: "Kulgili" | "Sarguzasht" | "Sehrli";
+  tagEn: "Funny" | "Adventure" | "Magic";
   duration: string;
   emoji: string;
   synopsisUz: string;
@@ -154,51 +155,76 @@ function buildCustomQuizSet(rawTopic: string): QuizQuestion[] {
   ];
 }
 
-const SAMPLE_YOUTUBE_IDS = [
-  "dQw4w9WgXcQ",
-  "tgbNymZ7vqY",
-  "C0DPdy98e4c",
-  "3JZ_D3ELwOQ",
-  "L_LUpnjgPso",
-  "fJ9rUzIMcZQ",
-  "kffacxfA7G4",
-  "hT_nvWreIhg",
+// Har bir qahramon nomi bo'yicha alohida video va tavsif
+const CARTOON_SERIES = [
+  {
+    uzName: "Quvnoq Ayiqcha",
+    enName: "Cheerful Little Bear",
+    emoji: "🐻",
+    embedId: "3JZ_D3ELwOQ",
+    uzDesc: "Kichik ayiqcha asal qidirib, quvnoq do'stlari bilan kulgili sarguzashtga tushadi.",
+    enDesc: "Little bear searches for sweet honey and goes on a cheerful adventure.",
+  },
+  {
+    uzName: "Sakrovchi Quyoncha",
+    enName: "Hoppy Little Bunny",
+    emoji: "🐰",
+    embedId: "kffacxfA7G4",
+    uzDesc: "Tezkor quyoncha yashil o'tloqda sakrab, yangi o'yinlar va topishmoqlar o'ylab topadi.",
+    enDesc: "Hoppy bunny jumps across green meadows and invents playful games.",
+  },
+  {
+    uzName: "Kichik Raketa",
+    enName: "Tiny Space Rocket",
+    emoji: "🚀",
+    embedId: "hT_nvWreIhg",
+    uzDesc: "Kichkina raketa yulduzlar va sayyoralar orasida sehrli sayohat qiladi.",
+    enDesc: "Tiny rocket travels through stars and colorful planets.",
+  },
+  {
+    uzName: "Sehrli Ponich",
+    enName: "Magic Little Pony",
+    emoji: "🦄",
+    embedId: "fJ9rUzIMcZQ",
+    uzDesc: "Sehrli ponich kamalak ko'prigidan o'tib, do'stlariga yordam beradi.",
+    enDesc: "Magic pony crosses a rainbow bridge to help forest friends.",
+  },
+  {
+    uzName: "Mushukcha Sarguzashti",
+    enName: "Kitten Adventure",
+    emoji: "🐱",
+    embedId: "tgbNymZ7vqY",
+    uzDesc: "Sho'x mushukcha koptok va kichik do'stlari bilan kulgili voqealarga duch keladi.",
+    enDesc: "Playful kitten has funny moments with toys and little friends.",
+  },
 ];
 
 const CARTOONS: CartoonItem[] = Array.from({ length: 120 }, (_, idx) => {
   const num = idx + 1;
-  const tagsUz = ["Kulgili", "Sarguzasht", "Sehrli"];
-  const tagsEn = ["Funny", "Adventure", "Magic"];
-  const emojis = ["🐻", "🐰", "🚀", "🦄", "🐱", "🐼", "🦖", "🌈", "🎈", "🐵"];
-  const uzTitles = [
-    "Quvnoq Ayiqcha",
-    "Sakrovchi Quyoncha",
-    "Kichik Raketa",
-    "Sehrli Ponich",
-    "Mushukcha Sarguzashti",
+  const tagsUz: Array<"Kulgili" | "Sarguzasht" | "Sehrli"> = [
+    "Kulgili",
+    "Sarguzasht",
+    "Sehrli",
   ];
-  const enTitles = [
-    "Cheerful Bear",
-    "Hoppy Bunny",
-    "Tiny Rocket",
-    "Magic Pony",
-    "Kitten Adventure",
+  const tagsEn: Array<"Funny" | "Adventure" | "Magic"> = [
+    "Funny",
+    "Adventure",
+    "Magic",
   ];
-
-  const tIdx = idx % uzTitles.length;
+  const series = CARTOON_SERIES[idx % CARTOON_SERIES.length];
   const tagIdx = idx % 3;
 
   return {
     id: num,
-    titleUz: `${uzTitles[tIdx]} — ${num}-qism`,
-    titleEn: `${enTitles[tIdx]} — Ep. ${num}`,
+    titleUz: `${series.uzName} — ${num}-qism`,
+    titleEn: `${series.enName} — Ep. ${num}`,
     tagUz: tagsUz[tagIdx],
     tagEn: tagsEn[tagIdx],
     duration: `0${3 + (idx % 5)}:30`,
-    emoji: emojis[idx % emojis.length],
-    synopsisUz: `${uzTitles[tIdx]} kulgili voqealarga tushib, do'stlari bilan birga sirli topishmoqni yechadi.`,
-    synopsisEn: `${enTitles[tIdx]} goes on a funny journey with cheerful friends.`,
-    embedId: SAMPLE_YOUTUBE_IDS[idx % SAMPLE_YOUTUBE_IDS.length],
+    emoji: series.emoji,
+    synopsisUz: series.uzDesc,
+    synopsisEn: series.enDesc,
+    embedId: series.embedId,
   };
 });
 
@@ -206,6 +232,7 @@ export default function Home() {
   const [lang, setLang] = useState<Lang>("uz");
   const [tab, setTab] = useState<string | null>(null);
   const [credits, setCredits] = useState<number>(50);
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
   // Studio / AI Image Generator
   const [mode, setMode] = useState<"avatar" | "scene">("avatar");
@@ -239,6 +266,8 @@ export default function Home() {
   // Cartoons
   const [unlockedIds, setUnlockedIds] = useState<number[]>([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   const [activeCartoon, setActiveCartoon] = useState<CartoonItem | null>(null);
+  const [cartoonFilter, setCartoonFilter] = useState<string>("all");
+  const [cartoonSearch, setCartoonSearch] = useState<string>("");
   const [cartoonNotice, setCartoonNotice] = useState<string | null>(null);
 
   const stopAudio = () => {
@@ -392,92 +421,205 @@ export default function Home() {
     setActiveCartoon(item);
   };
 
+  const filteredCartoons = CARTOONS.filter((c) => {
+    const tagVal = lang === "uz" ? c.tagUz : c.tagEn;
+    const matchFilter = cartoonFilter === "all" || tagVal === cartoonFilter;
+    const q = cartoonSearch.trim().toLowerCase();
+    const titleVal = (lang === "uz" ? c.titleUz : c.titleEn).toLowerCase();
+    const matchSearch = !q || titleVal.includes(q) || String(c.id) === q;
+    return matchFilter && matchSearch;
+  });
+
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between font-sans p-4">
+    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between font-sans relative overflow-hidden">
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-600/30 rounded-full blur-3xl pointer-events-none"></div>
+
       {/* HEADER */}
-      <header className="flex items-center justify-between border-b border-white/10 pb-4 flex-wrap gap-3">
-        <div className="font-black text-xl text-purple-400">🪄 KidsAI Magic Studio</div>
+      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/10 backdrop-blur-md bg-slate-900/60 z-20 gap-3 flex-wrap">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setLang("uz")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-              lang === "uz" ? "bg-purple-600 text-white" : "bg-slate-800 text-slate-400"
-            }`}
-          >
-            UZ
-          </button>
-          <button
-            onClick={() => setLang("en")}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-              lang === "en" ? "bg-purple-600 text-white" : "bg-slate-800 text-slate-400"
-            }`}
-          >
-            EN
-          </button>
-          <span className="text-sm font-bold text-amber-400">
-            ⚡ {credits} {lang === "uz" ? "Kredit" : "Credits"}
-          </span>
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-xl font-bold">
+            🪄
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
+              KidsAI Magic Studio
+            </h1>
+            <p className="text-xs text-slate-400">
+              {lang === "uz"
+                ? "Bolalar uchun AI Ertak, Ta'lim va Multfilmlar"
+                : "AI Tales, Learning & Cartoons for Kids"}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center bg-slate-800/90 p-1 rounded-xl border border-white/10">
+            <button
+              onClick={() => setLang("uz")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                lang === "uz" ? "bg-purple-600 text-white" : "text-slate-400"
+              }`}
+            >
+              UZ
+            </button>
+            <button
+              onClick={() => setLang("en")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                lang === "en" ? "bg-purple-600 text-white" : "text-slate-400"
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 bg-slate-800/80 px-4 py-2 rounded-full border border-purple-500/30">
+            <span className="text-amber-400 text-sm font-semibold">
+              ⚡ {lang === "uz" ? "Balans:" : "Balance:"}
+            </span>
+            <span className="text-white font-bold text-base">
+              {credits} {lang === "uz" ? "Kredit" : "Credits"}
+            </span>
+          </div>
+
+          {!isLoggedIn ? (
+            <button
+              onClick={() => setIsLoggedIn(true)}
+              className="bg-white text-slate-900 hover:bg-slate-100 px-4 py-2 rounded-xl font-bold text-sm shadow-md"
+            >
+              {lang === "uz" ? "Google bilan kirish" : "Sign in with Google"}
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-bold text-white border-2 border-purple-400">
+                SX
+              </div>
+              <button
+                onClick={() => setTab("settings")}
+                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+              >
+                ⚙️
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
-      {/* MAIN CARDS */}
-      <main className="my-auto py-8 text-center max-w-5xl mx-auto w-full">
-        <h1 className="text-3xl sm:text-5xl font-black mb-6">
+      {/* HERO MAIN */}
+      <main className="max-w-6xl mx-auto px-6 py-10 flex-1 flex flex-col items-center justify-center text-center z-10">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-5">
+          <span>
+            {lang === "uz"
+              ? "✨ Sehrli Sun'iy Intelekt Olamiga Xush Kelibsiz"
+              : "✨ Welcome to the Magical AI World"}
+          </span>
+        </div>
+
+        <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-4 bg-gradient-to-r from-white via-slate-200 to-purple-200 bg-clip-text text-transparent max-w-3xl leading-tight">
           {lang === "uz"
             ? "Farzandingiz uchun AI Studio, Ta'lim, Sertifikat va Multfilmlar!"
             : "AI Studio, Learning, Certificates & Cartoons for Kids!"}
-        </h1>
+        </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <button
+        <p className="text-slate-400 text-sm sm:text-base max-w-2xl mb-8">
+          {lang === "uz"
+            ? "1–10-multfilmlar TEKIN, 11-multfilmdan boshlab kredit evaziga. Quyidagi bo'limlardan birini tanlang."
+            : "Cartoons #1–#10 are FREE, #11+ with credits. Choose any section below."}
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full max-w-6xl">
+          <div
             onClick={() => setTab("studio")}
-            className="p-5 rounded-2xl bg-slate-900 border border-purple-500/30 font-bold text-base hover:border-purple-400"
+            className="p-5 rounded-3xl bg-gradient-to-b from-purple-900/40 to-slate-900/80 border border-purple-500/20 hover:border-purple-500/60 transition cursor-pointer text-left shadow-xl"
           >
-            🎨 {lang === "uz" ? "Avatar & Rasm" : "Avatar & Image"}
-          </button>
-          <button
+            <div className="w-11 h-11 rounded-2xl bg-purple-500/20 flex items-center justify-center text-2xl mb-3">
+              🎨
+            </div>
+            <h3 className="text-base font-bold text-white mb-1">
+              {lang === "uz" ? "AI Studio & Avatar" : "AI Studio & Avatar"}
+            </h3>
+            <p className="text-xs text-slate-400">
+              {lang === "uz" ? "Avatar va sehrli rasmlar" : "Avatars & magic scenes"}
+            </p>
+          </div>
+
+          <div
             onClick={() => setTab("education")}
-            className="p-5 rounded-2xl bg-slate-900 border border-blue-500/30 font-bold text-base hover:border-blue-400"
+            className="p-5 rounded-3xl bg-gradient-to-b from-blue-900/40 to-slate-900/80 border border-blue-500/20 hover:border-blue-500/60 transition cursor-pointer text-left shadow-xl"
           >
-            🎓 {lang === "uz" ? "Ta'lim Hub" : "Learning Hub"}
-          </button>
-          <button
+            <div className="w-11 h-11 rounded-2xl bg-blue-500/20 flex items-center justify-center text-2xl mb-3">
+              🎓
+            </div>
+            <h3 className="text-base font-bold text-white mb-1">
+              {lang === "uz" ? "Ta'lim Hub" : "Learning Hub"}
+            </h3>
+            <p className="text-xs text-slate-400">
+              {lang === "uz" ? "Ko'p savolli testlar" : "Multi-question lessons"}
+            </p>
+          </div>
+
+          <div
             onClick={() => setTab("cert")}
-            className="p-5 rounded-2xl bg-slate-900 border border-pink-500/30 font-bold text-base hover:border-pink-400"
+            className="p-5 rounded-3xl bg-gradient-to-b from-pink-900/40 to-slate-900/80 border border-pink-500/20 hover:border-pink-500/60 transition cursor-pointer text-left shadow-xl"
           >
-            📜 {lang === "uz" ? "Sertifikat Maker" : "Certificate Maker"}
-          </button>
-          <button
+            <div className="w-11 h-11 rounded-2xl bg-pink-500/20 flex items-center justify-center text-2xl mb-3">
+              📜
+            </div>
+            <h3 className="text-base font-bold text-white mb-1">
+              {lang === "uz" ? "Sertifikat Maker" : "Certificate Maker"}
+            </h3>
+            <p className="text-xs text-slate-400">
+              {lang === "uz" ? "PNG rasm qilib yuklash" : "Save directly as PNG"}
+            </p>
+          </div>
+
+          <div
             onClick={() => setTab("audio")}
-            className="p-5 rounded-2xl bg-slate-900 border border-amber-500/30 font-bold text-base hover:border-amber-400"
+            className="p-5 rounded-3xl bg-gradient-to-b from-amber-900/40 to-slate-900/80 border border-amber-500/20 hover:border-amber-500/60 transition cursor-pointer text-left shadow-xl"
           >
-            🎵 {lang === "uz" ? "Audio & Allalar" : "Audio & Lullabies"}
-          </button>
-          <button
+            <div className="w-11 h-11 rounded-2xl bg-amber-500/20 flex items-center justify-center text-2xl mb-3">
+              🎵
+            </div>
+            <h3 className="text-base font-bold text-white mb-1">
+              {lang === "uz" ? "Audio & Allalar" : "Audio & Lullabies"}
+            </h3>
+            <p className="text-xs text-slate-400">
+              {lang === "uz" ? "Ertak va kuy pleeri" : "Stories & melodies"}
+            </p>
+          </div>
+
+          <div
             onClick={() => setTab("cartoons")}
-            className="p-5 rounded-2xl bg-gradient-to-br from-emerald-900/50 to-slate-900 border border-emerald-400/50 font-bold text-base text-emerald-300 hover:border-emerald-300"
+            className="p-5 rounded-3xl bg-gradient-to-b from-emerald-900/40 to-slate-900/80 border border-emerald-500/30 hover:border-emerald-400/70 transition cursor-pointer text-left shadow-xl"
           >
-            🎬 {lang === "uz" ? "Multfilmlar (120)" : "Cartoons (120)"}
-          </button>
+            <div className="w-11 h-11 rounded-2xl bg-emerald-500/20 flex items-center justify-center text-2xl mb-3">
+              🎬
+            </div>
+            <h3 className="text-base font-bold text-emerald-300 mb-1">
+              {lang === "uz" ? "Multfilmlar (120)" : "Cartoons (120)"}
+            </h3>
+            <p className="text-xs text-slate-400">
+              {lang === "uz" ? "1–10 tekin • 11+ kredit" : "1–10 free • 11+ credit"}
+            </p>
+          </div>
         </div>
       </main>
 
       {/* MODALS */}
       {tab && (
         <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-purple-500/40 rounded-3xl p-6 max-w-xl w-full relative my-auto max-h-[90vh] overflow-y-auto">
+          <div className="bg-slate-900 border border-purple-500/40 rounded-3xl p-6 max-w-2xl w-full relative my-auto max-h-[90vh] overflow-y-auto shadow-2xl">
             <button
               onClick={() => {
                 stopAudio();
                 setActiveCartoon(null);
                 setTab(null);
               }}
-              className="absolute top-4 right-4 bg-slate-800 text-slate-400 hover:text-white px-3 py-1 rounded-xl text-xs font-bold"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs font-bold"
             >
               ✕
             </button>
 
-            {/* 1. STUDIO (RASM / AVATAR) */}
+            {/* 1. STUDIO */}
             {tab === "studio" && (
               <div className="space-y-3">
                 <h2 className="text-xl font-bold text-purple-400">
@@ -510,7 +652,7 @@ export default function Home() {
                 <button
                   onClick={genImg}
                   disabled={loadingImg}
-                  className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-sm"
+                  className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl font-bold text-sm"
                 >
                   {loadingImg
                     ? "⏳ Yaratilmoqda..."
@@ -634,6 +776,27 @@ export default function Home() {
                 <h2 className="text-xl font-bold text-pink-400">
                   📜 {lang === "uz" ? "Sertifikat Maker" : "Certificate Maker"}
                 </h2>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { key: "gold", label: "🌟 Oltin" },
+                      { key: "magic", label: "🦄 Sehrli" },
+                      { key: "sky", label: "🚀 Osmon" },
+                    ] as Array<{ key: CertTheme; label: string }>
+                  ).map((item) => (
+                    <button
+                      key={item.key}
+                      onClick={() => setTheme(item.key)}
+                      className={`py-2 rounded-xl text-xs font-bold border ${
+                        theme === item.key
+                          ? "bg-pink-600 border-pink-300"
+                          : "bg-slate-950 border-slate-700"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
                 <input
                   value={childName}
                   onChange={(e) => setChildName(e.target.value)}
@@ -643,9 +806,7 @@ export default function Home() {
                 <input
                   value={achievement}
                   onChange={(e) => setAchievement(e.target.value)}
-                  placeholder={
-                    lang === "uz" ? "Yutuq nomi" : "Achievement title"
-                  }
+                  placeholder={lang === "uz" ? "Yutuq nomi" : "Achievement title"}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white"
                 />
                 <button
@@ -708,10 +869,10 @@ export default function Home() {
               </div>
             )}
 
-            {/* 5. CARTOONS (SAYTNING O'ZIDA EMBED PLEER) */}
+            {/* 5. CARTOONS (NOMIGA MOS VIDEO + FILTR/QIDIRUV) */}
             {tab === "cartoons" && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <h2 className="text-xl font-bold text-emerald-400">
                     🎬 {lang === "uz" ? "Multfilmlar (120 ta)" : "Cartoons (120)"}
                   </h2>
@@ -726,51 +887,96 @@ export default function Home() {
                   </p>
                 )}
 
-                {/* SAYTNING O'ZIDAGI VIDEOPLEER */}
                 {activeCartoon && (
-                  <div className="p-3 rounded-2xl bg-slate-950 border border-emerald-400/50 space-y-2">
-                    <div className="flex justify-between items-center text-xs font-bold text-emerald-300">
-                      <span>
+                  <div className="p-4 rounded-2xl bg-slate-950 border border-emerald-400/50 space-y-2.5">
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-extrabold text-emerald-300">
                         {activeCartoon.emoji}{" "}
                         {lang === "uz" ? activeCartoon.titleUz : activeCartoon.titleEn}
                       </span>
                       <button
                         onClick={() => setActiveCartoon(null)}
-                        className="text-slate-400 hover:text-white"
+                        className="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded-lg"
                       >
-                        ✕
+                        {lang === "uz" ? "Yopish" : "Close"}
                       </button>
                     </div>
 
-                    <div className="w-full aspect-video rounded-xl overflow-hidden bg-black">
+                    <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10">
                       <iframe
                         src={`https://www.youtube-nocookie.com/embed/${activeCartoon.embedId}?autoplay=1&rel=0`}
-                        title={activeCartoon.titleUz}
+                        title={lang === "uz" ? activeCartoon.titleUz : activeCartoon.titleEn}
                         className="w-full h-full border-0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                       />
                     </div>
+
+                    <p className="text-xs text-slate-300">
+                      {lang === "uz" ? activeCartoon.synopsisUz : activeCartoon.synopsisEn}
+                    </p>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto">
-                  {CARTOONS.map((item) => {
+                <div className="flex gap-2 flex-wrap">
+                  <input
+                    value={cartoonSearch}
+                    onChange={(e) => setCartoonSearch(e.target.value)}
+                    placeholder={
+                      lang === "uz"
+                        ? "Nomi bo'yicha qidirish (masalan: mushukcha, ayiqcha)..."
+                        : "Search by title (e.g. kitten, bear)..."
+                    }
+                    className="flex-1 min-w-[180px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                  />
+                  {[
+                    { key: "all", label: lang === "uz" ? "Hammasi" : "All" },
+                    {
+                      key: lang === "uz" ? "Kulgili" : "Funny",
+                      label: lang === "uz" ? "😂 Kulgili" : "😂 Funny",
+                    },
+                    {
+                      key: lang === "uz" ? "Sarguzasht" : "Adventure",
+                      label: lang === "uz" ? "🧭 Sarguzasht" : "🧭 Adventure",
+                    },
+                    {
+                      key: lang === "uz" ? "Sehrli" : "Magic",
+                      label: lang === "uz" ? "✨ Sehrli" : "✨ Magic",
+                    },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      onClick={() => setCartoonFilter(f.key)}
+                      className={`px-3 py-2 rounded-xl text-xs font-bold border ${
+                        cartoonFilter === f.key
+                          ? "bg-emerald-600 border-emerald-400 text-white"
+                          : "bg-slate-950 border-slate-800 text-slate-300"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                  {filteredCartoons.map((item) => {
                     const freeOrUnlocked = item.id <= 10 || unlockedIds.includes(item.id);
                     return (
                       <button
                         key={item.id}
                         onClick={() => handleOpenCartoon(item)}
-                        className="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-400/60 text-left flex justify-between items-center"
+                        className="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-400/60 text-left flex justify-between items-center gap-2 transition"
                       >
                         <div>
                           <div className="text-xs font-bold text-white">
                             {item.emoji} {lang === "uz" ? item.titleUz : item.titleEn}
                           </div>
-                          <div className="text-[10px] text-slate-400">{item.duration}</div>
+                          <div className="text-[10px] text-slate-400">
+                            {lang === "uz" ? item.tagUz : item.tagEn} • {item.duration}
+                          </div>
                         </div>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${
                             freeOrUnlocked
                               ? "bg-emerald-500/20 text-emerald-300"
                               : "bg-amber-500/20 text-amber-300"
@@ -784,13 +990,115 @@ export default function Home() {
                 </div>
               </div>
             )}
+
+            {/* BUY CREDITS */}
+            {tab === "buy" && (
+              <div className="space-y-3">
+                <h2 className="text-xl font-bold text-emerald-400">
+                  💎 {lang === "uz" ? "Kredit Balansini To'ldirish" : "Top Up Credits"}
+                </h2>
+                <a
+                  href="https://kidsai-magic-studio.vercel.app"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex justify-between p-4 bg-emerald-600/20 border border-emerald-500/40 rounded-2xl"
+                >
+                  <div>
+                    <p className="font-bold text-sm text-emerald-300">
+                      🇺🇿 Asakabank Checkout (So'm)
+                    </p>
+                    <p className="text-xs text-slate-400">Uzcard / Humo orqali to'lov</p>
+                  </div>
+                  <span className="text-xs bg-emerald-500 text-slate-950 font-extrabold px-2 py-1 rounded">
+                    Xarid qilish
+                  </span>
+                </a>
+                <a
+                  href="https://t.me/KidsAiMagicStudioBot"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex justify-between p-4 bg-blue-600/20 border border-blue-500/40 rounded-2xl"
+                >
+                  <div>
+                    <p className="font-bold text-sm text-blue-300">
+                      💳 Visa $10 USD (Telegram Bot)
+                    </p>
+                    <p className="text-xs text-slate-400">50 Kredit avtomatik qo'shiladi</p>
+                  </div>
+                  <span className="text-xs bg-blue-500 text-white font-extrabold px-2 py-1 rounded">
+                    Botga o'tish
+                  </span>
+                </a>
+              </div>
+            )}
+
+            {/* SETTINGS */}
+            {tab === "settings" && (
+              <div className="space-y-2">
+                <h2 className="text-xl font-bold">
+                  ⚙️ {lang === "uz" ? "Sozlamalar" : "Settings"}
+                </h2>
+                <p className="text-sm text-slate-300">Sanjarbek Xabibullayev</p>
+                <p className="text-xs text-amber-400 font-bold">
+                  ⚡ {credits} {lang === "uz" ? "Kredit" : "Credits"}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* FOOTER */}
-      <footer className="text-center text-xs text-slate-500 pt-3 border-t border-white/10">
-        KidsAI Magic Studio • UZ / EN
+      {/* BOTTOM DOCK */}
+      <footer className="w-full px-6 py-3 border-t border-white/10 backdrop-blur-lg bg-slate-900/80 z-30 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 bg-slate-950/80 px-4 py-2 rounded-2xl border border-white/10 mx-auto sm:mx-0 shadow-lg">
+          <button onClick={() => setTab("studio")} className="p-2 text-center">
+            <span className="text-lg block">🎨</span>
+            <span className="text-[10px] text-slate-400">
+              {lang === "uz" ? "Studio" : "Studio"}
+            </span>
+          </button>
+          <button onClick={() => setTab("education")} className="p-2 text-center">
+            <span className="text-lg block">🎓</span>
+            <span className="text-[10px] text-slate-400">
+              {lang === "uz" ? "Ta'lim" : "Learn"}
+            </span>
+          </button>
+          <button onClick={() => setTab("cert")} className="p-2 text-center">
+            <span className="text-lg block">📜</span>
+            <span className="text-[10px] text-slate-400">
+              {lang === "uz" ? "Sertifikat" : "Cert"}
+            </span>
+          </button>
+          <button onClick={() => setTab("audio")} className="p-2 text-center">
+            <span className="text-lg block">🎵</span>
+            <span className="text-[10px] text-slate-400">
+              {lang === "uz" ? "Audio" : "Audio"}
+            </span>
+          </button>
+          <button onClick={() => setTab("cartoons")} className="p-2 text-center">
+            <span className="text-lg block">🎬</span>
+            <span className="text-[10px] text-emerald-400 font-bold">
+              {lang === "uz" ? "Multfilm" : "Cartoons"}
+            </span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3 mx-auto sm:mx-0">
+          <div className="text-right">
+            <p className="text-[10px] text-slate-400 uppercase">
+              {lang === "uz" ? "Mavjud Balans" : "Available Balance"}
+            </p>
+            <p className="text-sm font-extrabold text-amber-400">
+              {credits} {lang === "uz" ? "Kredit" : "Credits"}
+            </p>
+          </div>
+          <button
+            onClick={() => setTab("buy")}
+            className="bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs transition shadow-lg"
+          >
+            {lang === "uz" ? "+ Kredit Olish" : "+ Get Credits"}
+          </button>
+        </div>
       </footer>
     </div>
   );
