@@ -13,7 +13,6 @@ interface SongTrack {
   lyricsEn: string;
   notes: number[];
   tempoMs: number;
-  waveType: OscillatorType;
 }
 
 interface QuizQuestion {
@@ -39,6 +38,21 @@ interface CartoonItem {
   embedId: string;
 }
 
+function parseDurationToSeconds(durationStr: string): number {
+  const parts = durationStr.split(":").map((n) => parseInt(n, 10));
+  if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+    return Math.max(15, parts[0] * 60 + parts[1]);
+  }
+  return 105;
+}
+
+function formatSeconds(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
 const DEFAULT_SONGS: SongTrack[] = [
   {
     id: "1",
@@ -47,9 +61,8 @@ const DEFAULT_SONGS: SongTrack[] = [
     duration: "01:45",
     lyricsEn:
       "Up so high among the stars,\nZooming past the moon and Mars.\nSing a gentle, shiny song,\nLittle dreamers come along.",
-    notes: [261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 261.63],
-    tempoMs: 760,
-    waveType: "sine",
+    notes: [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 523.25],
+    tempoMs: 820,
   },
   {
     id: "2",
@@ -58,20 +71,18 @@ const DEFAULT_SONGS: SongTrack[] = [
     duration: "02:20",
     lyricsEn:
       "Softly now the moon is bright,\nWhispering goodnight, goodnight.\nClose your eyes and drift away,\nSweetest dreams until new day.",
-    notes: [220.0, 246.94, 261.63, 220.0, 196.0, 220.0, 174.61, 196.0],
-    tempoMs: 1050,
-    waveType: "sine",
+    notes: [440.0, 493.88, 523.25, 440.0, 392.0, 440.0, 349.23, 392.0],
+    tempoMs: 1080,
   },
   {
     id: "3",
     title: "Happy Bear & Friends",
-    styleLabel: "Warm Acoustic Vibe (EN)",
+    styleLabel: "Warm Gentle Vibe (EN)",
     duration: "02:05",
     lyricsEn:
       "Clap your hands and jump around,\nLaughing is the sweetest sound.\nIn the sunny meadow green,\nBest adventures ever seen.",
-    notes: [261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 261.63],
-    tempoMs: 800,
-    waveType: "sine",
+    notes: [523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33, 523.25],
+    tempoMs: 860,
   },
 ];
 
@@ -157,18 +168,17 @@ function buildEnglishSongFromPrompt(rawTopic: string): SongTrack {
     : `Softly sing for "${topic}" today,\nWarm and joyful, hip hooray.\nStep by step and full of cheer,\nLittle wonders all are here.`;
 
   const notes = isSleepy
-    ? [220.0, 246.94, 261.63, 220.0, 196.0, 220.0, 174.61, 196.0]
-    : [261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 261.63];
+    ? [440.0, 493.88, 523.25, 440.0, 392.0, 440.0, 349.23, 392.0]
+    : [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 523.25];
 
   return {
     id: String(Date.now()),
     title: `${topic} (Soft EN Song)`,
     styleLabel: isSleepy ? "Gentle English Lullaby" : "Soft English Kids Song",
-    duration: "01:50",
+    duration: "01:45",
     lyricsEn,
     notes,
-    tempoMs: isSleepy ? 1020 : 760,
-    waveType: "sine",
+    tempoMs: isSleepy ? 1050 : 840,
   };
 }
 
@@ -300,19 +310,35 @@ export default function Home() {
     theme: CertTheme;
   } | null>(null);
 
-  // Ingliz tilida mayin ovoz + musiqa bilan Qo'shiq / Alla AI
+  // Ingliz tilida mayin ovoz + juda mayin fon musiqasi + belgilangan minutgacha ijro
   const [songs, setSongs] = useState<SongTrack[]>(DEFAULT_SONGS);
   const [selectedSong, setSelectedSong] = useState<SongTrack>(DEFAULT_SONGS[0]);
   const [songTopicPrompt, setSongTopicPrompt] = useState<string>("");
   const [isPlayingMelody, setIsPlayingMelody] = useState<boolean>(false);
   const [isSingingWithMusic, setIsSingingWithMusic] = useState<boolean>(false);
+  const [elapsedSec, setElapsedSec] = useState<number>(0);
+  const [totalSec, setTotalSec] = useState<number>(105);
+
   const audioCtxRef = useRef<AudioContext | null>(null);
   const melodyTimerRef = useRef<number | null>(null);
+  const clockTimerRef = useRef<number | null>(null);
+  const voiceLoopTimerRef = useRef<number | null>(null);
+  const activeSessionRef = useRef<boolean>(false);
 
   const stopAllAudio = () => {
+    activeSessionRef.current = false;
+
     if (melodyTimerRef.current !== null) {
       window.clearInterval(melodyTimerRef.current);
       melodyTimerRef.current = null;
+    }
+    if (clockTimerRef.current !== null) {
+      window.clearInterval(clockTimerRef.current);
+      clockTimerRef.current = null;
+    }
+    if (voiceLoopTimerRef.current !== null) {
+      window.clearTimeout(voiceLoopTimerRef.current);
+      voiceLoopTimerRef.current = null;
     }
     if (audioCtxRef.current) {
       audioCtxRef.current.close().catch(() => {});
@@ -321,11 +347,13 @@ export default function Home() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
+
     setIsPlayingMelody(false);
     setIsSingingWithMusic(false);
+    setElapsedSec(0);
   };
 
-  // Mayin fon musiqasi (past ohang, yumshoq sine/triangle)
+  // Juda mayin, yumshoq fon musiqasi (ovozdan ancha pastroq balandlikda)
   const startSoftBackgroundMusic = (track: SongTrack) => {
     if (melodyTimerRef.current !== null) {
       window.clearInterval(melodyTimerRef.current);
@@ -343,28 +371,33 @@ export default function Home() {
       const ctx = new AudioContextClass();
       audioCtxRef.current = ctx;
 
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(900, ctx.currentTime);
+      filter.connect(ctx.destination);
+
       const notes = track.notes;
       let step = 0;
 
       const playSoftNote = (freq: number) => {
-        if (!audioCtxRef.current) return;
+        if (!audioCtxRef.current || !activeSessionRef.current) return;
         const now = audioCtxRef.current.currentTime;
         const osc = audioCtxRef.current.createOscillator();
         const gain = audioCtxRef.current.createGain();
 
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq * 0.75, now);
+        osc.frequency.setValueAtTime(freq * 0.5, now);
 
-        // Juda mayin va yumshoq ovoz darajasi
+        // Mayin va ovozga xalaqit bermaydigan yumshoq fon musiqasi
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.022, now + 0.18);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + track.tempoMs / 1000 + 0.12);
+        gain.gain.linearRampToValueAtTime(0.011, now + 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + track.tempoMs / 1000 + 0.15);
 
         osc.connect(gain);
-        gain.connect(audioCtxRef.current.destination);
+        gain.connect(filter);
 
         osc.start(now);
-        osc.stop(now + track.tempoMs / 1000 + 0.15);
+        osc.stop(now + track.tempoMs / 1000 + 0.18);
       };
 
       playSoftNote(notes[0]);
@@ -377,44 +410,83 @@ export default function Home() {
     }
   };
 
-  const playSongMelodyOnly = (track: SongTrack) => {
-    stopAllAudio();
-    setSelectedSong(track);
-    startSoftBackgroundMusic(track);
-    setIsPlayingMelody(true);
+  // Yozilgan minut (masalan 01:45 -> 105s) tugaguncha vaqt hisoblagichi
+  const startDurationClock = (durationText: string) => {
+    if (clockTimerRef.current !== null) {
+      window.clearInterval(clockTimerRef.current);
+      clockTimerRef.current = null;
+    }
+
+    const targetSeconds = parseDurationToSeconds(durationText);
+    setTotalSec(targetSeconds);
+    setElapsedSec(0);
+
+    clockTimerRef.current = window.setInterval(() => {
+      setElapsedSec((prev) => {
+        if (prev + 1 >= targetSeconds) {
+          stopAllAudio();
+          return 0;
+        }
+        return prev + 1;
+      });
+    }, 1000);
   };
 
-  // Mayin ovozda + parallel musiqa bilan kuylash
+  const playSongMelodyOnly = (track: SongTrack) => {
+    stopAllAudio();
+    activeSessionRef.current = true;
+    setSelectedSong(track);
+    setIsPlayingMelody(true);
+    startSoftBackgroundMusic(track);
+    startDurationClock(track.duration);
+  };
+
+  // Mayin, ingichka/yumshoq ovoz + mayin fon musiqasi + yozilgan minutgacha ijro
   const singSoftlyWithMusic = (track: SongTrack) => {
     stopAllAudio();
+    activeSessionRef.current = true;
     setSelectedSong(track);
-    startSoftBackgroundMusic(track);
     setIsSingingWithMusic(true);
+    startSoftBackgroundMusic(track);
+    startDurationClock(track.duration);
 
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const cleanLyrics = track.lyricsEn.replace(/\n+/g, ". ");
-      const utter = new SpeechSynthesisUtterance(cleanLyrics);
-      utter.lang = "en-US";
-      utter.rate = 0.84; // Mayin, shoshilmasdan
-      utter.pitch = 1.0; // Tabiiy yumshoq tembr
-      utter.volume = 0.42; // Quloqqa yoqimli mayin ovoz
 
-      const voices = window.speechSynthesis.getVoices();
-      const softEnVoice =
-        voices.find((v) => v.lang.toLowerCase().startsWith("en") && /female|zira|samantha|aria|google/i.test(v.name)) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith("en"));
-      if (softEnVoice) {
-        utter.voice = softEnVoice;
-      }
+      const speakOnce = () => {
+        if (!activeSessionRef.current) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(cleanLyrics);
+        utter.lang = "en-US";
+        utter.rate = 0.85; // Mayin, bosiq sur'at
+        utter.pitch = 1.38; // Yo'g'on emas, mayin va yumshoq ovoz
+        utter.volume = 0.28; // Quloqqa yoqimli mayin ovoz
 
-      utter.onend = () => {
-        stopAllAudio();
+        const voices = window.speechSynthesis.getVoices();
+        const softFemaleVoice =
+          voices.find(
+            (v) =>
+              v.lang.toLowerCase().startsWith("en") &&
+              /female|zira|samantha|victoria|aria|google|jenny|moira/i.test(v.name)
+          ) || voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+
+        if (softFemaleVoice) {
+          utter.voice = softFemaleVoice;
+        }
+
+        utter.onend = () => {
+          if (!activeSessionRef.current) return;
+          voiceLoopTimerRef.current = window.setTimeout(() => {
+            if (activeSessionRef.current) {
+              speakOnce();
+            }
+          }, 1200);
+        };
+
+        window.speechSynthesis.speak(utter);
       };
-      utter.onerror = () => {
-        setIsSingingWithMusic(false);
-      };
 
-      window.speechSynthesis.speak(utter);
+      speakOnce();
     }
   };
 
@@ -630,7 +702,6 @@ export default function Home() {
               : "150 Cartoons, Quizzes, Certificates & Soft Song AI!"}
           </h2>
 
-          {/* 4 BO'LIM (Rasm/Avatar olib tashlangan) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full mt-6 text-left">
             <div
               onClick={() => setActiveTab("cartoons")}
@@ -688,7 +759,7 @@ export default function Home() {
                 {lang === "uz" ? "Qo'shiq & Alla AI (EN)" : "Soft Song AI (EN)"}
               </h3>
               <p className="text-xs text-slate-400">
-                {lang === "uz" ? "Mayin ovoz + musiqa" : "Soft voice + music"}
+                {lang === "uz" ? "Mayin ovoz + mayin musiqa" : "Soft voice + soft music"}
               </p>
             </div>
           </div>
@@ -1085,7 +1156,7 @@ export default function Home() {
               </div>
             )}
 
-            {/* 4. MAYIN OVOZ + MUSIQA BILAN QO'SHIQ / ALLA AI (EN) */}
+            {/* 4. MAYIN OVOZ + MAYINROQ MUSIQA + MINUT BO'YICHA IJRO */}
             {activeTab === "audio" && (
               <div className="space-y-3">
                 <h3 className="text-2xl font-bold text-amber-400">
@@ -1093,8 +1164,8 @@ export default function Home() {
                 </h3>
                 <p className="text-xs text-slate-300">
                   {lang === "uz"
-                    ? "Mavzu yozing — mayin ovoz va yumshoq fon musiqasi bilan inglizcha qo'shiq yaratiladi."
-                    : "Enter a topic to generate an English song with soft vocals and gentle background music."}
+                    ? "Mayin ovoz, ovozdan mayinroq fon musiqasi va ko'rsatilgan minutgacha davom etadigan ijro."
+                    : "Soft voice, softer background music, and playback for the full listed duration."}
                 </p>
 
                 <div className="flex gap-2">
@@ -1144,7 +1215,11 @@ export default function Home() {
                     <span className="text-xs font-extrabold text-amber-300">
                       {selectedSong.title}
                     </span>
-                    <span className="text-[11px] text-slate-400">{selectedSong.duration}</span>
+                    <span className="text-[11px] font-bold text-slate-300">
+                      {isSingingWithMusic || isPlayingMelody
+                        ? `${formatSeconds(elapsedSec)} / ${selectedSong.duration}`
+                        : `00:00 / ${selectedSong.duration}`}
+                    </span>
                   </div>
 
                   <pre className="whitespace-pre-wrap font-sans text-xs text-slate-200 bg-slate-900/90 p-3 rounded-xl border border-white/5">
@@ -1158,11 +1233,15 @@ export default function Home() {
                     >
                       {isSingingWithMusic
                         ? lang === "uz"
-                          ? "🎙️ Mayin Kuylamoqda..."
-                          : "🎙️ Soft Singing..."
+                          ? `🎙️ Mayin Kuylamoqda (${formatSeconds(elapsedSec)} / ${
+                              selectedSong.duration
+                            })`
+                          : `🎙️ Soft Singing (${formatSeconds(elapsedSec)} / ${
+                              selectedSong.duration
+                            })`
                         : lang === "uz"
-                        ? "🎙️ Mayin Ovoz + Musiqa"
-                        : "🎙️ Soft Voice + Music"}
+                        ? "🎙️ Mayin Ovoz + Mayin Musiqa"
+                        : "🎙️ Soft Voice + Soft Music"}
                     </button>
 
                     <button
@@ -1245,7 +1324,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* FOOTER DOCK (Rasm/Avatar olib tashlangan) */}
+      {/* FOOTER DOCK */}
       <footer className="w-full px-6 py-3 border-t border-white/10 backdrop-blur-lg bg-slate-900/80 z-30 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2 sm:gap-4 bg-slate-950/80 px-4 py-2 rounded-2xl border border-white/10 mx-auto sm:mx-0 shadow-lg">
           <button
