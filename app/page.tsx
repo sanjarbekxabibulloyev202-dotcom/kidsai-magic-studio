@@ -56,7 +56,7 @@ function buildVideoShots(
     {
       shotNumber: 4,
       duration: "0:15 - 0:20",
-      visualUz: `Yakuniy kadr: xulosa va obuna/layk chaqirig'i uchun toza, o'qishli fon.`,
+      visualUz: `Yakuniy kadr: xulosa va obuna chaqirig'i uchun toza, o'qishli fon.`,
       visualEn: `Outro frame: clean, readable background for takeaway and call to action.`,
       voiceoverUz: `Davomini ko'rish uchun sahifaga obuna bo'ling va fikringizni yozing.`,
       voiceoverEn: `Follow for more short stories and drop your thoughts in the comments.`,
@@ -77,6 +77,7 @@ export default function Home() {
   const [shots, setShots] = useState<VideoShot[]>(() =>
     buildVideoShots("Kichik ayiqchaning kosmik sayohati", "9:16", "uz")
   );
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -88,9 +89,10 @@ export default function Home() {
     setShots(buildVideoShots(cleanTopic, nextRatio, lang));
   };
 
-  const handleGenerateVideoPack = (e: React.FormEvent) => {
+  const handleGenerateVideoPack = async (e: React.FormEvent) => {
     e.preventDefault();
     setNotice(null);
+    setCopiedIndex(null);
 
     if (userCredits < 2) {
       setNotice(
@@ -101,10 +103,34 @@ export default function Home() {
       return;
     }
 
-    setUserCredits((prev) => Math.max(0, prev - 2));
-    const cleanTopic = topic.trim() || (lang === "uz" ? "Qiziqarli qisqa video" : "Engaging short video");
-    setShots(buildVideoShots(cleanTopic, ratio, lang));
-    setCopiedIndex(null);
+    const cleanTopic =
+      topic.trim() ||
+      (lang === "uz" ? "Qiziqarli qisqa video" : "Engaging short video");
+
+    setIsGenerating(true);
+    try {
+      const res = await fetch("/api/generate-video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: cleanTopic,
+          platform,
+          ratio,
+        }),
+      });
+      const data = await res.json();
+      setUserCredits((prev) => Math.max(0, prev - 2));
+      if (Array.isArray(data?.shots) && data.shots.length > 0) {
+        setShots(data.shots);
+      } else {
+        setShots(buildVideoShots(cleanTopic, ratio, lang));
+      }
+    } catch {
+      setUserCredits((prev) => Math.max(0, prev - 2));
+      setShots(buildVideoShots(cleanTopic, ratio, lang));
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleCopyPrompt = async (text: string, idx: number) => {
@@ -284,9 +310,18 @@ export default function Home() {
             />
             <button
               type="submit"
-              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0 text-sm"
+              disabled={isGenerating}
+              className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-60 text-white font-bold px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shrink-0 text-sm"
             >
-              <span>{lang === "uz" ? "Video Paket Yaratish" : "Generate Video Pack"}</span>
+              <span>
+                {isGenerating
+                  ? lang === "uz"
+                    ? "Yaratilmoqda..."
+                    : "Generating..."
+                  : lang === "uz"
+                  ? "Video Paket Yaratish"
+                  : "Generate Video Pack"}
+              </span>
               <span className="text-xs bg-black/30 px-2 py-0.5 rounded-full text-amber-300">
                 2⚡
               </span>
