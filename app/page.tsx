@@ -1,14 +1,28 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 type Lang = "uz" | "en";
 type AspectRatio = "9:16" | "16:9";
 
+interface LibraryVideo {
+  id: string;
+  title: string;
+  platform: "TikTok" | "Instagram" | "YouTube";
+  ratio: AspectRatio;
+  modelName: string;
+  createdAt: string;
+  videoUrl: string | null;
+  taskId?: string;
+  statusNote: string;
+}
+
+const STORAGE_KEY = "kidsai_video_library_v1";
+
 export default function Home() {
   const [lang, setLang] = useState<Lang>("uz");
   const [activeTab, setActiveTab] = useState<"buy" | "settings" | null>(null);
-  const [userCredits, setUserCredits] = useState<number>(44);
+  const [userCredits, setUserCredits] = useState<number>(42);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
 
   const [topic, setTopic] = useState<string>("Kichik ayiqchaning kosmik sayohati");
@@ -18,6 +32,30 @@ export default function Home() {
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string | null>(null);
   const [statusText, setStatusText] = useState<string | null>(null);
+  const [library, setLibrary] = useState<LibraryVideo[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setLibrary(parsed);
+        }
+      }
+    } catch {
+      setLibrary([]);
+    }
+  }, []);
+
+  const saveLibrary = (items: LibraryVideo[]) => {
+    setLibrary(items);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      // storage limit ignored
+    }
+  };
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,6 +71,10 @@ export default function Home() {
       return;
     }
 
+    const cleanTopic =
+      topic.trim() ||
+      (lang === "uz" ? "Kichik ayiqchaning kosmik sayohati" : "Cute baby bear adventure");
+
     setIsGenerating(true);
     setStatusText(
       lang === "uz"
@@ -45,9 +87,10 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          topic: topic.trim() || "Cute baby bear adventure",
+          topic: cleanTopic,
           platform,
           ratio,
+          model_name: "kling-v2",
         }),
       });
 
@@ -56,17 +99,43 @@ export default function Home() {
 
       if (data.success && data.videoUrl) {
         setGeneratedVideoUrl(data.videoUrl);
-        setStatusText(
+        const msg =
           lang === "uz"
-            ? "Video muvaffaqiyatli yaratildi! 🎉"
-            : "Video generated successfully! 🎉"
-        );
-      } else if (data.taskId) {
-        setStatusText(
+            ? "Video muvaffaqiyatli yaratildi va Kutubxonaga saqlandi!"
+            : "Video generated and saved to Library!";
+        setStatusText(msg);
+
+        const newItem: LibraryVideo = {
+          id: `${Date.now()}`,
+          title: cleanTopic,
+          platform,
+          ratio,
+          modelName: data.modelUsed || "kling-v2",
+          createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          videoUrl: data.videoUrl,
+          taskId: data.taskId,
+          statusNote: lang === "uz" ? "Tayyor MP4" : "Ready MP4",
+        };
+        saveLibrary([newItem, ...library]);
+      } else if (data.success && data.taskId) {
+        const msg =
           lang === "uz"
-            ? `Vazifa Kling AI platformasiga yuborildi (Task ID: ${data.taskId}). Server videoni ishlamoqda...`
-            : `Task sent to Kling AI (Task ID: ${data.taskId}). Processing video...`
-        );
+            ? `Vazifa qabul qilindi (Task ID: ${data.taskId}) va Kutubxonaga qo'shildi.`
+            : `Task queued (Task ID: ${data.taskId}) and added to Library.`;
+        setStatusText(msg);
+
+        const newItem: LibraryVideo = {
+          id: `${Date.now()}`,
+          title: cleanTopic,
+          platform,
+          ratio,
+          modelName: data.modelUsed || "kling-v2",
+          createdAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          videoUrl: null,
+          taskId: data.taskId,
+          statusNote: `Task: ${data.taskId}`,
+        };
+        saveLibrary([newItem, ...library]);
       } else {
         setStatusText(
           lang === "uz"
@@ -83,6 +152,10 @@ export default function Home() {
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handleRemoveItem = (id: string) => {
+    saveLibrary(library.filter((item) => item.id !== id));
   };
 
   return (
@@ -135,18 +208,9 @@ export default function Home() {
       <div className="bg-3d-grid z-0" />
       <div className="glow-orb w-96 h-96 bg-purple-600/40 -top-24 -left-24 z-0" />
       <div className="glow-orb w-96 h-96 bg-cyan-500/30 bottom-10 -right-24 z-0" />
-      <div
-        className="shape-3d w-28 h-28 top-28 left-[10%] z-0"
-        style={{ animationDelay: "0s" }}
-      />
-      <div
-        className="shape-3d w-20 h-20 top-48 right-[12%] z-0"
-        style={{ animationDelay: "-4s" }}
-      />
-      <div
-        className="shape-3d w-24 h-24 bottom-32 left-[18%] z-0"
-        style={{ animationDelay: "-8s" }}
-      />
+      <div className="shape-3d w-28 h-28 top-28 left-[10%] z-0" style={{ animationDelay: "0s" }} />
+      <div className="shape-3d w-20 h-20 top-48 right-[12%] z-0" style={{ animationDelay: "-4s" }} />
+      <div className="shape-3d w-24 h-24 bottom-32 left-[18%] z-0" style={{ animationDelay: "-8s" }} />
 
       {/* HEADER */}
       <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/10 backdrop-blur-md bg-slate-900/65 z-20 gap-3 flex-wrap">
@@ -224,7 +288,7 @@ export default function Home() {
       </header>
 
       {/* MAIN */}
-      <main className="max-w-3xl mx-auto w-full py-10 px-6 space-y-6 flex-1 flex flex-col items-center justify-center z-10">
+      <main className="max-w-4xl mx-auto w-full py-10 px-6 space-y-6 flex-1 flex flex-col items-center justify-center z-10">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200 text-xs font-semibold">
             <span>
@@ -319,6 +383,89 @@ export default function Home() {
             </a>
           </div>
         )}
+
+        {/* KUTUBXONA BO'LIMI */}
+        <section className="w-full bg-slate-900/80 backdrop-blur-md border border-white/10 rounded-3xl p-5 space-y-4 shadow-2xl">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h3 className="text-base sm:text-lg font-extrabold text-white">
+              📚 {lang === "uz" ? "Video Kutubxonasi" : "Video Library"} ({library.length})
+            </h3>
+            <span className="text-xs text-slate-400">
+              {lang === "uz"
+                ? "Generatsiya qilingan videolar shu yerda saqlanadi"
+                : "Generated videos appear here"}
+            </span>
+          </div>
+
+          {library.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-slate-950/70 border border-white/5 text-center text-xs text-slate-400">
+              {lang === "uz"
+                ? "Hali video yaratilmagan. Yuqorida mavzu yozib 'MP4 Video Yaratish' tugmasini bosing."
+                : "No videos yet. Enter a topic above and click 'Generate MP4'."}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {library.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-4 rounded-2xl bg-slate-950/80 border border-white/10 space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-300">
+                        {item.platform} • {item.ratio}
+                      </span>
+                      <span className="text-[11px] text-slate-400">{item.createdAt}</span>
+                    </div>
+                    <p className="text-sm font-bold text-white">{item.title}</p>
+                    <p className="text-[11px] text-cyan-300">{item.statusNote}</p>
+                  </div>
+
+                  {item.videoUrl ? (
+                    <div className="space-y-2">
+                      <video
+                        src={item.videoUrl}
+                        controls
+                        className="w-full rounded-xl max-h-56 bg-black border border-white/10"
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <a
+                          href={item.videoUrl}
+                          download="kling-video.mp4"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950"
+                        >
+                          ⬇️ {lang === "uz" ? "Yuklab olish" : "Download"}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveItem(item.id)}
+                          className="text-xs text-slate-400 hover:text-rose-400 px-2 py-1"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-[11px] text-amber-300">
+                        {lang === "uz" ? "Kling AI da ishlanmoqda" : "Processing on Kling AI"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveItem(item.id)}
+                        className="text-xs text-slate-400 hover:text-rose-400 px-2 py-1"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
 
       {/* MODALS */}
