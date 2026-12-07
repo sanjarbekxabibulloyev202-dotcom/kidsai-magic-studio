@@ -200,12 +200,7 @@ const UI_TEXT = {
 
 const CERT_STYLES: Record<
   CertTheme,
-  {
-    wrapper: string;
-    badge: string;
-    accent: string;
-    medal: string;
-  }
+  { wrapper: string; badge: string; accent: string; medal: string }
 > = {
   gold: {
     wrapper:
@@ -291,17 +286,6 @@ const LESSON_BANKS: Record<string, QuizQuestion[]> = {
       explanationUz: "4 + 3 = 7 ta quyoncha bo'ladi!",
       explanationEn: "4 + 3 = 7 bunnies in total!",
     },
-    {
-      questionUz:
-        "Ayiqchada 10 ta asal idishi bor edi, 4 tasini do'stlariga berdi. Nechta qoldi?",
-      questionEn:
-        "Little bear had 10 honey pots and gave 4 to friends. How many are left?",
-      optionsUz: ["5 ta", "6 ta", "7 ta"],
-      optionsEn: ["5", "6", "7"],
-      correctIndex: 1,
-      explanationUz: "10 - 4 = 6 ta asal idishi qoldi.",
-      explanationEn: "10 - 4 = 6 honey pots left.",
-    },
   ],
   ingliz: [
     {
@@ -313,15 +297,6 @@ const LESSON_BANKS: Record<string, QuizQuestion[]> = {
       explanationUz: "'Rabbit' — quyon degani.",
       explanationEn: "'Rabbit' means quyon in Uzbek.",
     },
-    {
-      questionUz: "'Star' so'zining o'zbekcha ma'nosi nima?",
-      questionEn: "What does the English word 'Star' mean?",
-      optionsUz: ["Quyosh", "Yulduz", "Bulut"],
-      optionsEn: ["Sun", "Star", "Cloud"],
-      correctIndex: 1,
-      explanationUz: "'Star' — yulduz degani.",
-      explanationEn: "'Star' is a bright light in the night sky.",
-    },
   ],
   tabiat: [
     {
@@ -332,15 +307,6 @@ const LESSON_BANKS: Record<string, QuizQuestion[]> = {
       correctIndex: 1,
       explanationUz: "Kamalakda 7 ta rang bor.",
       explanationEn: "A rainbow has 7 colors.",
-    },
-    {
-      questionUz: "Qaysi hayvon qishda uzoq uyquga ketadi?",
-      questionEn: "Which animal sleeps for a long time in winter?",
-      optionsUz: ["Ayiq", "Ot", "Tovuq"],
-      optionsEn: ["Bear", "Horse", "Chicken"],
-      correctIndex: 0,
-      explanationUz: "Ayiq qishda uxlab dam oladi.",
-      explanationEn: "Bears hibernate during cold winter months.",
     },
   ],
 };
@@ -357,22 +323,15 @@ function buildUniversalPrompt(input: string, mode: "avatar" | "scene"): string {
     [/\bot\b|\botcha\b/gi, "horse"],
     [/\bfil\b/gi, "elephant"],
     [/\bqush\b|\bqushcha\b/gi, "bird"],
-    [/\basalarisi\b|\basalar\b|\bari\b/gi, "bee"],
     [/\bsabzi\b/gi, "carrot"],
     [/\bolma\b/gi, "red apple"],
-    [/\bbanan\b/gi, "banana"],
     [/\bmashina\b|\bavtomobil\b/gi, "toy car"],
     [/\braketa\b/gi, "space rocket"],
     [/\buy\b/gi, "cozy house"],
-    [/\bdaraxt\b/gi, "tree"],
-    [/\bgul\b/gi, "flower"],
     [/\bo'rmon\b|\bormon\b/gi, "forest"],
     [/\byulduz\b|\byulduzlar\b/gi, "stars"],
     [/\boy\b/gi, "moon"],
-    [/\bquyosh\b/gi, "sun"],
     [/\bkamalak\b/gi, "rainbow"],
-    [/\bqizcha\b|\bqiz\b/gi, "girl"],
-    [/\bbolakay\b|\bbola\b/gi, "boy"],
   ];
 
   let subject = input.trim().toLowerCase();
@@ -383,7 +342,6 @@ function buildUniversalPrompt(input: string, mode: "avatar" | "scene"): string {
   if (mode === "avatar") {
     return `${subject}, cute 3d cartoon character style, bright colors, clean background, high detail`;
   }
-
   return `${subject}, cute 3d children illustration style, vibrant colors, clear subject, high detail`;
 }
 
@@ -395,7 +353,6 @@ export default function Home() {
   const [userCredits, setUserCredits] = useState<number>(50);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
-  // 1. AI Studio & Avatar state
   const [studioMode, setStudioMode] = useState<"avatar" | "scene">("avatar");
   const [promptText, setPromptText] = useState<string>("");
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
@@ -403,14 +360,12 @@ export default function Home() {
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [studioError, setStudioError] = useState<string | null>(null);
 
-  // 2. Ta'lim Hub state
   const [lessonTopic, setLessonTopic] = useState<string>("matematika");
   const [customQuizPrompt, setCustomQuizPrompt] = useState<string>("");
   const [activeQuiz, setActiveQuiz] = useState<QuizQuestion | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [eduError, setEduError] = useState<string | null>(null);
 
-  // 3. Sertifikat Maker state
   const [childName, setChildName] = useState<string>("");
   const [achievementTitle, setAchievementTitle] = useState<string>("");
   const [certTheme, setCertTheme] = useState<CertTheme>("gold");
@@ -422,7 +377,6 @@ export default function Home() {
   } | null>(null);
   const [certError, setCertError] = useState<string | null>(null);
 
-  // 4. Audio & Allalar state
   const [stories, setStories] = useState<StoryAudio[]>(AUDIO_STORIES);
   const [selectedStory, setSelectedStory] = useState<StoryAudio>(AUDIO_STORIES[0]);
   const [customAudioPrompt, setCustomAudioPrompt] = useState<string>("");
@@ -432,10 +386,6 @@ export default function Home() {
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const melodyTimerRef = useRef<number | null>(null);
-
-  const handleGoogleLogin = () => {
-    setIsLoggedIn(true);
-  };
 
   const spendCredits = (cost: number, setErr: (msg: string | null) => void) => {
     setErr(null);
@@ -447,7 +397,6 @@ export default function Home() {
     return true;
   };
 
-  // 1. Avatar / Rasm generatsiya
   const handleGenerateImage = () => {
     setStudioError(null);
     const cleanPrompt = promptText.trim();
@@ -477,7 +426,6 @@ export default function Home() {
     img.src = imageUrl;
   };
 
-  // 2. Interaktiv dars / topishmoq yaratish
   const handleStartLesson = () => {
     setEduError(null);
     setSelectedAnswer(null);
@@ -499,8 +447,8 @@ export default function Home() {
           "Never asking questions",
         ],
         correctIndex: 0,
-        explanationUz: `"${cleanCustom}" mavzusida savol berish va o'rganish eng foydali odat!`,
-        explanationEn: `Asking questions and exploring "${cleanCustom}" helps you learn best!`,
+        explanationUz: `"${cleanCustom}" mavzusida savol berish eng foydali odat!`,
+        explanationEn: `Asking questions about "${cleanCustom}" helps you learn best!`,
       });
       return;
     }
@@ -510,7 +458,6 @@ export default function Home() {
     setActiveQuiz(randomItem);
   };
 
-  // 3. Nomli sertifikat yaratish
   const handleCreateCertificate = () => {
     setCertError(null);
     const cleanName = childName.trim();
@@ -529,7 +476,6 @@ export default function Home() {
     });
   };
 
-  // 4. Mayin alla / ertak ohangi (Web Audio API)
   const stopAudioPlayback = () => {
     if (melodyTimerRef.current !== null) {
       window.clearInterval(melodyTimerRef.current);
@@ -539,9 +485,6 @@ export default function Home() {
       audioCtxRef.current.close().catch(() => {});
       audioCtxRef.current = null;
     }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
     setIsPlayingMelody(false);
   };
 
@@ -549,11 +492,7 @@ export default function Home() {
     stopAudioPlayback();
     setSelectedStory(story);
     const title = lang === "uz" ? story.titleUz : story.titleEn;
-    setAudioNotice(
-      lang === "uz"
-        ? `"${title}" uchun alohida kuy va tezlik yoqildi.`
-        : `Custom melody and tempo started for "${title}".`
-    );
+    setAudioNotice(`"${title}" uchun alohida kuy va tezlik yoqildi.`);
 
     try {
       const AudioContextClass =
@@ -614,9 +553,140 @@ export default function Home() {
       categoryUz: isLullaby ? "Alla qo'shig'i" : "AI Ertak",
       categoryEn: isLullaby ? "Lullaby" : "AI Story",
       duration: "01:30",
-      textUz: `Sehrli kechada "${cleanTopic}" haqida chiroyli hikoya boshlanadi. Yulduzlar porlab, barcha bolalarga quvonch va tinchlik ulashadi.`,
-      textEn: `A gentle tale about "${cleanTopic}" begins in the magical evening. Stars shine brightly and bring joy and peace.`,
+      textUz: `Sehrli kechada "${cleanTopic}" haqida chiroyli hikoya boshlanadi.`,
+      textEn: `A gentle tale about "${cleanTopic}" begins in the magical evening.`,
       melodyNotes: isLullaby
         ? [261.63, 220.0, 246.94, 196.0, 220.0, 196.0, 174.61, 196.0]
         : [349.23, 392.0, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63],
-      tempoMs: isLullaby ? 1100
+      tempoMs: isLullaby ? 1100 : 720,
+      waveType: isLullaby ? "sine" : "triangle",
+    };
+
+    setStories((prev) => [newStory, ...prev]);
+    playGentleLullabyMelody(newStory);
+  };
+
+  const activeCertStyle = CERT_STYLES[generatedCert?.theme || certTheme];
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between font-sans relative overflow-hidden">
+      <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-600/30 rounded-full blur-3xl pointer-events-none"></div>
+
+      {/* HEADER */}
+      <header className="w-full px-6 py-4 flex items-center justify-between border-b border-white/10 backdrop-blur-md bg-slate-900/60 z-20 gap-3 flex-wrap">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-xl font-bold">
+            🪄
+          </div>
+          <div>
+            <h1 className="text-xl font-extrabold bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
+              {t.appTitle}
+            </h1>
+            <p className="text-xs text-slate-400">{t.appSubtitle}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center bg-slate-800/90 p-1 rounded-xl border border-white/10">
+            <button
+              onClick={() => setLang("uz")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                lang === "uz" ? "bg-purple-600 text-white" : "text-slate-400"
+              }`}
+            >
+              UZ
+            </button>
+            <button
+              onClick={() => setLang("en")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                lang === "en" ? "bg-purple-600 text-white" : "text-slate-400"
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2 bg-slate-800/80 px-4 py-2 rounded-full border border-purple-500/30">
+            <span className="text-amber-400 text-sm font-semibold">{t.balanceLabel}</span>
+            <span className="text-white font-bold text-base">
+              {userCredits} {t.creditsUnit}
+            </span>
+          </div>
+
+          {!isLoggedIn ? (
+            <button
+              onClick={() => setIsLoggedIn(true)}
+              className="bg-white text-slate-900 hover:bg-slate-100 px-4 py-2 rounded-xl font-bold text-sm shadow-md"
+            >
+              {t.googleLogin}
+            </button>
+          ) : (
+            <div className="w-9 h-9 rounded-full bg-purple-600 flex items-center justify-center font-bold text-white border-2 border-purple-400">
+              SX
+            </div>
+          )}
+        </div>
+      </header>
+
+      {/* HERO MAIN */}
+      <main className="max-w-6xl mx-auto px-6 py-12 flex-1 flex flex-col items-center justify-center text-center z-10">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold mb-6">
+          <span>{t.badge}</span>
+        </div>
+
+        <h2 className="text-4xl sm:text-6xl font-black tracking-tight mb-6 bg-gradient-to-r from-white via-slate-200 to-purple-200 bg-clip-text text-transparent max-w-3xl leading-tight">
+          {t.heroTitle}
+        </h2>
+
+        <p className="text-slate-400 text-base sm:text-lg max-w-2xl mb-10">{t.heroSubtitle}</p>
+
+        {/* 4 BO'LIM CARDS */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-5xl">
+          <div
+            onClick={() => setActiveTab("studio")}
+            className="p-6 rounded-3xl bg-gradient-to-b from-purple-900/40 to-slate-900/80 border border-purple-500/20 hover:border-purple-500/60 transition cursor-pointer text-left shadow-xl"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-purple-500/20 flex items-center justify-center text-2xl mb-4">
+              🎨
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">{t.studioTitle}</h3>
+            <p className="text-xs text-slate-400">{t.studioDesc}</p>
+          </div>
+
+          <div
+            onClick={() => setActiveTab("education")}
+            className="p-6 rounded-3xl bg-gradient-to-b from-blue-900/40 to-slate-900/80 border border-blue-500/20 hover:border-blue-500/60 transition cursor-pointer text-left shadow-xl"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-blue-500/20 flex items-center justify-center text-2xl mb-4">
+              🎓
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">{t.eduTitle}</h3>
+            <p className="text-xs text-slate-400">{t.eduDesc}</p>
+          </div>
+
+          <div
+            onClick={() => setActiveTab("certificate")}
+            className="p-6 rounded-3xl bg-gradient-to-b from-pink-900/40 to-slate-900/80 border border-pink-500/20 hover:border-pink-500/60 transition cursor-pointer text-left shadow-xl"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-pink-500/20 flex items-center justify-center text-2xl mb-4">
+              📜
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">{t.certTitle}</h3>
+            <p className="text-xs text-slate-400">{t.certDesc}</p>
+          </div>
+
+          <div
+            onClick={() => setActiveTab("audio")}
+            className="p-6 rounded-3xl bg-gradient-to-b from-amber-900/40 to-slate-900/80 border border-amber-500/20 hover:border-amber-500/60 transition cursor-pointer text-left shadow-xl"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 flex items-center justify-center text-2xl mb-4">
+              🎵
+            </div>
+            <h3 className="text-lg font-bold text-white mb-1">{t.audioTitle}</h3>
+            <p className="text-xs text-slate-400">{t.audioDesc}</p>
+          </div>
+        </div>
+      </main>
+
+      {/* MODALS */}
+      {activeTab
