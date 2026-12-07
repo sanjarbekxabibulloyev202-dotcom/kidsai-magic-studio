@@ -6,17 +6,6 @@ export async function POST(req: NextRequest) {
     const topic = String(body?.topic || "").trim() || "Cute baby bear adventure";
     const ratio = body?.ratio === "16:9" ? "16:9" : "9:16";
 
-    // Kling AI rasmiy API-sida nuqtasiz chiziqchali model nomlari ishlatiladi
-    let modelName =
-      typeof body?.model_name === "string" && body.model_name.trim()
-        ? body.model_name.trim()
-        : "kling-v1-6";
-
-    // Agar model nomida nuqta bo'lsa, uni Kling API standarti bo'yicha chiziqchaga o'giramiz
-    if (modelName === "kling-v1.5") {
-      modelName = "kling-v1-5";
-    }
-
     const apiKey = process.env.KLING_API_KEY;
 
     if (!apiKey) {
@@ -29,38 +18,74 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Kling AI Video Generation API Request
-    const response = await fetch("https://api.klingai.com/v1/videos/text2video", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model_name: modelName,
-        prompt: `3d pixar style animated video, ${topic}, high detail, vibrant colors, ${ratio} cinematic framing, 8k`,
-        aspect_ratio: ratio,
-        duration: "5",
-      }),
-    });
+    // Kling AI rasmiy ishlaydigan model nomlari ketma-ketligi
+    const modelsToTry = ["kling-v2", "kling-v1-5", "kling-v1.5"];
+    let lastError = "";
 
-    const data = await response.json();
-
-    if (!response.ok || data.code !== 0) {
-      return NextResponse.json({
-        success: false,
-        message: data.message || "Kling API xatoligi",
-        modelUsed: modelName,
-        data,
+    for (const modelName of modelsToTry) {
+      const response = await fetch("https://api.klingai.com/v1/videos/text2video", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model_name: modelName,
+          prompt: `3d pixar style animated video, ${topic}, high detail, vibrant colors, ${ratio} cinematic framing, 8k`,
+          aspect_ratio: ratio,
+          duration: "5",
+        }),
       });
+
+      const data = await response.json();
+
+      if (response.ok && data.code === 0 && data.data?.task_id) {
+        const taskId = data.data.task_id;
+
+        // Video tayyor bo'lishini serverda 30 soniyagacha kutish (Polling loop)
+        for (let i = 0; i < 6; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 4000));
+
+          const checkRes = await fetch(
+            `https://api.klingai.com/v1/videos/text2video/${taskId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${apiKey}`,
+              },
+            }
+          );
+
+          const checkData = await checkRes.json();
+          if (
+            checkRes.ok &&
+            checkData.code === 0 &&
+            checkData.data?.task_status === "succeed" &&
+            checkData.data?.task_result?.videos?.[0]?.url
+          ) {
+            return NextResponse.json({
+              success: true,
+              modelUsed: modelName,
+              videoUrl: checkData.data.task_result.videos[0].url,
+              message: "Video muvaffaqiyatli yaratildi!",
+            });
+          }
+        }
+
+        // Agar video hali tayyor bo'lmasa, task_id qaytariladi
+        return NextResponse.json({
+          success: true,
+          modelUsed: modelName,
+          taskId: taskId,
+          message: "Video Kling AI platformasida ishlanmoqda. Bir ozdan so'ng tayyor bo'ladi.",
+        });
+      }
+
+      lastError = data.message || `Model ${modelName} ishlamadi`;
     }
 
     return NextResponse.json({
-      success: true,
-      modelUsed: modelName,
-      taskId: data.data?.task_id,
-      videoUrl: data.data?.video_url || null,
-      message: "Video generatsiya vazifasi Kling AI platformasiga yuborildi!",
+      success: false,
+      message: lastError || "Kling API barcha modellarda rad etdi. Kalit yoki hisob balansini tekshiring.",
     });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : "Noma'lum xatolik";
