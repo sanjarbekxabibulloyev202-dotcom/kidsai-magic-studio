@@ -1,80 +1,101 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const SUPPORTED_MODELS = ["kling-v2", "kling-v1-5"];
+const MODEL_CANDIDATES = [
+  "kling-v2-1",
+  "kling-v2-5-turbo",
+  "kling-v2",
+  "kling-v1-6",
+];
+
+function extractVideoUrl(payload: Record<string, unknown> | null): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const data = payload.data as Record<string, unknown> | undefined;
+  if (!data) return null;
+
+  if (typeof data.video_url === "string" && data.video_url) {
+    return data.video_url;
+  }
+
+  const taskResult = data.task_result as Record<string, unknown> | undefined;
+  const videos = taskResult?.videos as Array<Record<string, unknown>> | undefined;
+  if (Array.isArray(videos) && typeof videos[0]?.url === "string") {
+    return videos[0].url;
+  }
+
+  return null;
+}
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const topic = String(body?.topic || "").trim() || "Cute baby bear adventure";
+    const topic =
+      String(body?.topic || "").trim() || "Cute baby bear space adventure";
     const ratio = body?.ratio === "16:9" ? "16:9" : "9:16";
-    const requestedModel =
+    const preferred =
       typeof body?.model_name === "string" && body.model_name.trim()
         ? body.model_name.trim()
-        : "kling-v2";
+        : "";
 
     const apiKey = process.env.KLING_API_KEY;
-
     if (!apiKey) {
       return NextResponse.json(
         {
           success: false,
-          message: "KLING_API_KEY Vercel Environment Variables ga kiritilmagan!",
+          message: "KLING_API_KEY Vercel Environment Variables ga kiritilmagan.",
         },
         { status: 500 }
       );
     }
 
     const modelsToTry = Array.from(
-      new Set([requestedModel, ...SUPPORTED_MODELS])
+      new Set([preferred, ...MODEL_CANDIDATES].filter(Boolean))
     );
 
-    let lastMessage = "Kling API so'rovni qabul qilmadi.";
-    let lastPayload: unknown = null;
+    let lastMessage = "Kling API modelni qabul qilmadi.";
+    let lastRaw: unknown = null;
 
     for (const modelName of modelsToTry) {
-      const response = await fetch("https://api.klingai.com/v1/videos/text2video", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model_name: modelName,
-          prompt: `3d pixar style animated video, ${topic}, high detail, vibrant colors, ${ratio} cinematic framing, 8k`,
-          aspect_ratio: ratio,
-          duration: "5",
-        }),
-      });
+      const response = await fetch(
+        "https://api.klingai.com/v1/videos/text2video",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model_name: modelName,
+            prompt: `3d pixar style animated video, ${topic}, high detail, vibrant colors, ${ratio} cinematic framing, 8k`,
+            aspect_ratio: ratio,
+            duration: "5",
+          }),
+        }
+      );
 
       const data = await response.json();
-      lastPayload = data;
+      lastRaw = data;
 
-      if (response.ok && data?.code === 0 && data?.data?.task_id) {
-        const taskId = data.data.task_id;
+      const msg =
+        typeof data?.message === "string" && data.message.trim()
+          ? data.message.trim()
+          : `Model ${modelName} javobi`;
 
-        for (let i = 0; i < 6; i++) {
-          await new Promise((resolve) => setTimeout(resolve, 4000));
+      if (response.ok && data?.code === 0) {
+        const taskId = data?.data?.task_id || null;
+        let videoUrl = extractVideoUrl(data);
 
-          const checkRes = await fetch(
-            `https://api.klingai.com/v1/videos/text2video/${taskId}`,
-            {
-              headers: {
-                Authorization: `Bearer ${apiKey}`,
-              },
-            }
-          );
-
-          const checkData = await checkRes.json();
-          const readyUrl = checkData?.data?.task_result?.videos?.[0]?.url || null;
-
-          if (checkRes.ok && checkData?.code === 0 && readyUrl) {
-            return NextResponse.json({
-              success: true,
-              modelUsed: modelName,
-              taskId,
-              videoUrl: readyUrl,
-              message: "Video muvaffaqiyatli yaratildi!",
-            });
+        if (taskId && !videoUrl) {
+          for (let attempt = 0; attempt < 5; attempt++) {
+            await new Promise((r) => setTimeout(r, 3500));
+            const statusRes = await fetch(
+              `https://api.klingai.com/v1/videos/text2video/${taskId}`,
+              {
+                headers: { Authorization: `Bearer ${apiKey}` },
+              }
+            );
+            const statusData = await statusRes.json();
+            videoUrl = extractVideoUrl(statusData);
+            if (videoUrl) break;
           }
         }
 
@@ -82,28 +103,28 @@ export async function POST(req: NextRequest) {
           success: true,
           modelUsed: modelName,
           taskId,
-          videoUrl: data?.data?.video_url || null,
-          message: `Vazifa qabul qilindi (Task ID: ${taskId}). Video Kling AI serverida tayyorlanmoqda.`,
+          videoUrl,
+          message: videoUrl
+            ? "Video tayyor va Kutubxonaga saqlandi!"
+            : `Vazifa qabul qilindi (${modelName}, Task: ${taskId}).`,
         });
       }
 
-      lastMessage =
-        typeof data?.message === "string" && data.message.trim()
-          ? data.message
-          : lastMessage;
+      lastMessage = msg;
 
-      const msgLower = lastMessage.toLowerCase();
-      const shouldTryNext =
-        msgLower.includes("discontinued") ||
-        msgLower.includes("not supported") ||
-        msgLower.includes("model_name");
+      const lower = msg.toLowerCase();
+      const canRetryModel =
+        lower.includes("discontinued") ||
+        lower.includes("not supported") ||
+        lower.includes("model_name") ||
+        lower.includes("invalid model");
 
-      if (!shouldTryNext) {
+      if (!canRetryModel) {
         return NextResponse.json({
           success: false,
           modelUsed: modelName,
-          message: lastMessage,
-          data: lastPayload,
+          message: msg,
+          data: lastRaw,
         });
       }
     }
@@ -112,12 +133,13 @@ export async function POST(req: NextRequest) {
       success: false,
       modelUsed: modelsToTry[modelsToTry.length - 1],
       message: lastMessage,
-      data: lastPayload,
+      data: lastRaw,
     });
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : "Noma'lum xatolik";
+    const errText =
+      error instanceof Error ? error.message : "Noma'lum server xatoligi";
     return NextResponse.json(
-      { success: false, message: "Server xatoligi: " + msg },
+      { success: false, message: `Server xatoligi: ${errText}` },
       { status: 500 }
     );
   }
