@@ -1,4 +1,4 @@
-TypeScript
+
 "use client";
 
 import React, { useRef, useState } from "react";
