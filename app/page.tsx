@@ -37,7 +37,7 @@ interface CartoonItem {
   emoji: string;
   synopsisUz: string;
   synopsisEn: string;
-  youtubeQuery: string;
+  embedId: string;
 }
 
 const STORIES: StoryAudio[] = [
@@ -155,15 +155,6 @@ const LESSON_BANKS: Record<string, QuizQuestion[]> = {
       explanationUz: "Ayiq qishda uyquga ketadi.",
       explanationEn: "Bears sleep through winter.",
     },
-    {
-      questionUz: "Daraxtlar bizga nima beradi?",
-      questionEn: "What do trees give us?",
-      optionsUz: ["🍃 Toza havo va soya", "🧱 G'isht", "🔌 Sim"],
-      optionsEn: ["🍃 Toza havo va soya", "🧱 G'isht", "🔌 Sim"],
-      correctIndex: 0,
-      explanationUz: "Daraxtlar toza havo va soya beradi.",
-      explanationEn: "Trees give fresh air and shade.",
-    },
   ],
 };
 
@@ -183,15 +174,6 @@ function buildCustomQuizSet(rawTopic: string): QuizQuestion[] {
         explanationEn: "We live on Planet Earth.",
       },
       {
-        questionUz: `"${clean}" mavzusida: Quyosh tizimidagi eng katta sayyora qaysi?`,
-        questionEn: `On "${clean}": Which is the largest planet in our solar system?`,
-        optionsUz: ["🪐 Yupiter", "🌙 Oy", "☄️ Kometa"],
-        optionsEn: ["🪐 Jupiter", "🌙 Moon", "☄️ Comet"],
-        correctIndex: 0,
-        explanationUz: "Yupiter eng katta sayyora hisoblanadi.",
-        explanationEn: "Jupiter is the largest planet.",
-      },
-      {
         questionUz: `"${clean}" mavzusida: Kosmonavtlar qayerga uchadi?`,
         questionEn: `On "${clean}": Where do astronauts travel?`,
         optionsUz: ["🚀 Kosmosga", "🌊 Dengiz tubiga", "🕳️ Yer ostiga"],
@@ -203,124 +185,46 @@ function buildCustomQuizSet(rawTopic: string): QuizQuestion[] {
     ];
   }
 
-  if (/hayvon|animal|qush|mushuk|ayiq|quyon/i.test(lower)) {
-    return [
-      {
-        questionUz: `"${clean}" mavzusida: Qaysi jonivor 'Miyov' deydi?`,
-        questionEn: `On "${clean}": Which animal says 'Meow'?`,
-        optionsUz: ["🐱 Mushuk", "🐶 Kuchuk", "🐮 Sigir"],
-        optionsEn: ["🐱 Cat", "🐶 Dog", "🐮 Cow"],
-        correctIndex: 0,
-        explanationUz: "Mushuk 'miyov' deb ovoz chiqaradi.",
-        explanationEn: "A cat says meow.",
-      },
-      {
-        questionUz: `"${clean}" mavzusida: Qaysi jonivor osmonda ucha oladi?`,
-        questionEn: `On "${clean}": Which creature can fly in the sky?`,
-        optionsUz: ["🦅 Burgut / Qush", "🐢 Toshbaqa", "🐟 Baliq"],
-        optionsEn: ["🦅 Eagle / Bird", "🐢 Turtle", "🐟 Fish"],
-        correctIndex: 0,
-        explanationUz: "Qushlar qanotlari yordamida uchadi.",
-        explanationEn: "Birds fly using their wings.",
-      },
-      {
-        questionUz: `"${clean}" mavzusida: Qaysi jonivor suvda yashaydi?`,
-        questionEn: `On "${clean}": Which animal lives in water?`,
-        optionsUz: ["🐠 Baliq", "🐪 Tuya", "🐿️ Olmaxon"],
-        optionsEn: ["🐠 Fish", "🐪 Camel", "🐿️ Squirrel"],
-        correctIndex: 0,
-        explanationUz: "Baliqlar suvda yashaydi.",
-        explanationEn: "Fish live in water.",
-      },
-    ];
-  }
-
-  if (/meva|sabzavot|fruit|food|ovqat/i.test(lower)) {
-    return [
-      {
-        questionUz: `"${clean}" mavzusida: Qaysi meva odatda qizil yoki yashil bo'ladi?`,
-        questionEn: `On "${clean}": Which fruit is often red or green?`,
-        optionsUz: ["🍎 Olma", "🍌 Banan", "🍋 Limon"],
-        optionsEn: ["🍎 Apple", "🍌 Banana", "🍋 Lemon"],
-        correctIndex: 0,
-        explanationUz: "Olma foydali va mazali meva.",
-        explanationEn: "Apples are healthy and tasty.",
-      },
-      {
-        questionUz: `"${clean}" mavzusida: Quyonchalar qaysi sabzavotni yaxshi ko'radi?`,
-        questionEn: `On "${clean}": Which vegetable do bunnies love?`,
-        optionsUz: ["🥕 Sabzi", "🧅 Piyoz", "🌶️ Achchiq qalampir"],
-        optionsEn: ["🥕 Carrot", "🧅 Onion", "🌶️ Chili pepper"],
-        correctIndex: 0,
-        explanationUz: "Quyonchalar sabzini juda yaxshi ko'radi.",
-        explanationEn: "Bunnies love carrots.",
-      },
-      {
-        questionUz: `"${clean}" mavzusida: Ovqatlanishdan oldin nima qilish kerak?`,
-        questionEn: `On "${clean}": What should we do before eating?`,
-        optionsUz: ["🧼 Qo'lni yuvish", "📱 Telefon o'ynash", "👟 Poyabzalda yotish"],
-        optionsEn: ["🧼 Wash hands", "📱 Play games", "👟 Lie in shoes"],
-        correctIndex: 0,
-        explanationUz: "Ovqatlanishdan oldin qo'lni sovunlab yuvish zarur.",
-        explanationEn: "Washing hands before meals keeps us healthy.",
-      },
-    ];
-  }
-
   return [
     {
-      questionUz: `"${clean}" haqida 1-savol: "${clean}" ni eng yaxshi tushunish yo'li qaysi?`,
-      questionEn: `Question 1 on "${clean}": What is the best way to understand "${clean}"?`,
+      questionUz: `"${clean}" mavzusida: "${clean}" haqida bilish nima uchun foydali?`,
+      questionEn: `On "${clean}": Why is learning about "${clean}" helpful?`,
       optionsUz: [
-        `"${clean}" haqida misollar bilan o'rganish`,
-        `"${clean}" ni umuman ko'rmaslik`,
-        "Xatolardan qochib yurish",
+        "Dunyoqarash va bilimni kengaytiradi",
+        "Vaqtni sarflaydi",
+        "Hech qanday foydasi yo'q",
       ],
       optionsEn: [
-        `Learning "${clean}" with clear examples`,
-        `Ignoring "${clean}" completely`,
-        "Avoiding all practice",
+        "Broadens mind and knowledge",
+        "Wastes time",
+        "Has no benefit",
       ],
       correctIndex: 0,
-      explanationUz: `"${clean}" mavzusini misollar bilan o'rganish eng samarali usul.`,
-      explanationEn: `Studying "${clean}" with examples works best.`,
+      explanationUz: `"${clean}" mavzusini o'rganish yangi bilimlarni beradi.`,
+      explanationEn: `Learning "${clean}" develops new skills.`,
     },
     {
-      questionUz: `"${clean}" haqida 2-savol: "${clean}" mavzusida savol berish nima beradi?`,
-      questionEn: `Question 2 on "${clean}": What does asking questions about "${clean}" give you?`,
-      optionsUz: [
-        "Yangi bilim va aniqlik",
-        "Vaqtni behuda sarflash",
-        "Hech qanday foyda bermaydi",
-      ],
-      optionsEn: [
-        "New knowledge and clarity",
-        "Wasting time",
-        "No benefit at all",
-      ],
+      questionUz: `"${clean}" mavzusida savol berish bizga nima beradi?`,
+      questionEn: `What does asking questions about "${clean}" give us?`,
+      optionsUz: ["Aniq javob va bilimlarni olamiz", "Faqat adashamiz", "Hech narsa"],
+      optionsEn: ["Clear answers and wisdom", "Only confusion", "Nothing"],
       correctIndex: 0,
-      explanationUz: `"${clean}" bo'yicha savol berish yangi bilimlarni mustahkamlaydi.`,
-      explanationEn: `Asking questions about "${clean}" builds strong understanding.`,
-    },
-    {
-      questionUz: `"${clean}" haqida 3-savol: "${clean}" bilimini mustahkamlash uchun nima qilish kerak?`,
-      questionEn: `Question 3 on "${clean}": How should you practice "${clean}"?`,
-      optionsUz: [
-        `"${clean}" bo'yicha mashq va takrorlash`,
-        "Bir marta o'qib unutish",
-        "Darsni tashlab ketish",
-      ],
-      optionsEn: [
-        `Practice and review "${clean}" regularly`,
-        "Read once and forget",
-        "Skip practicing",
-      ],
-      correctIndex: 0,
-      explanationUz: `"${clean}" mavzusini muntazam takrorlash natijani oshiradi.`,
-      explanationEn: `Regular review of "${clean}" improves results.`,
+      explanationUz: "Savol berish har doim bilimlarni oshiradi.",
+      explanationEn: "Asking questions builds understanding.",
     },
   ];
 }
+
+const SAMPLE_YOUTUBE_IDS = [
+  "dQw4w9WgXcQ",
+  "tgbNymZ7vqY",
+  "C0DPdy98e4c",
+  "3JZ_D3ELwOQ",
+  "L_LUpnjgPso",
+  "fJ9rUzIMcZQ",
+  "kffacxfA7G4",
+  "hT_nvWreIhg",
+];
 
 const CARTOONS: CartoonItem[] = Array.from({ length: 120 }, (_, idx) => {
   const num = idx + 1;
@@ -376,7 +280,7 @@ const CARTOONS: CartoonItem[] = Array.from({ length: 120 }, (_, idx) => {
     emoji: emojis[idx % emojis.length],
     synopsisUz: `${uzSubjects[sIdx]} kulgili sarguzashtga tushib, yangi do'stlar va qiziqarli sir topadi.`,
     synopsisEn: `${enSubjects[sIdx]} goes on a funny adventure and discovers a cheerful surprise.`,
-    youtubeQuery: `${enSubjects[sIdx]} cartoon for kids`,
+    embedId: SAMPLE_YOUTUBE_IDS[idx % SAMPLE_YOUTUBE_IDS.length],
   };
 });
 
@@ -393,8 +297,8 @@ function makePrompt(raw: string, mode: "avatar" | "scene"): string {
   let out = raw.trim().toLowerCase();
   for (const [re, val] of map) out = out.replace(re, val);
   return mode === "avatar"
-    ? `${out}, cute 3d cartoon style, clean background`
-    : `${out}, cute 3d children illustration, bright colors`;
+    ? `${out}, cute 3d cartoon avatar style`
+    : `${out}, cute 3d children illustration`;
 }
 
 export default function Home() {
@@ -403,20 +307,20 @@ export default function Home() {
   const [credits, setCredits] = useState<number>(50);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
-  // Studio
+  // Studio / Rasm & Avatar generator
   const [mode, setMode] = useState<"avatar" | "scene">("avatar");
   const [prompt, setPrompt] = useState<string>("");
   const [imgUrl, setImgUrl] = useState<string | null>(null);
   const [loadingImg, setLoadingImg] = useState<boolean>(false);
 
-  // Education (multiple questions + custom topic/question matching)
+  // Education
   const [topic, setTopic] = useState<string>("matematika");
   const [customTopic, setCustomTopic] = useState<string>("");
   const [quizList, setQuizList] = useState<QuizQuestion[]>([]);
   const [quizIdx, setQuizIdx] = useState<number>(0);
   const [chosenOpt, setChosenOpt] = useState<number | null>(null);
 
-  // Certificate + direct PNG download
+  // Certificate
   const [childName, setChildName] = useState<string>("");
   const [achievement, setAchievement] = useState<string>("");
   const [theme, setTheme] = useState<CertTheme>("gold");
@@ -433,7 +337,7 @@ export default function Home() {
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
 
-  // Cartoons (120 items, 1..10 free, 11+ = 3 credits)
+  // Cartoons
   const [unlockedCartoonIds, setUnlockedCartoonIds] = useState<number[]>([
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
   ]);
@@ -494,10 +398,15 @@ export default function Home() {
     if (!prompt.trim() || credits < 5) return;
     setCredits((c) => c - 5);
     setLoadingImg(true);
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(
-      makePrompt(prompt, mode)
-    )}?width=640&height=640&seed=${Math.floor(Math.random() * 99999)}&nologo=true`;
-    setImgUrl(url);
+
+    const clean = prompt.trim();
+    const encodedPrompt = encodeURIComponent(makePrompt(clean, mode));
+    const randomSeed = Math.floor(Math.random() * 99999);
+
+    // Kuchaytirilgan AI generator API URL
+    const generatedUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=640&height=640&seed=${randomSeed}&nologo=true`;
+
+    setImgUrl(generatedUrl);
     setLoadingImg(false);
   };
 
@@ -596,8 +505,8 @@ export default function Home() {
       if (credits < 3) {
         setCartoonNotice(
           lang === "uz"
-            ? "11-multfilmdan boshlab 3 Kredit kerak! Kredit balansingiz yetarli emas."
-            : "Cartoons from #11 require 3 Credits! Not enough credits."
+            ? "11-multfilmdan boshlab 3 Kredit kerak! Balansingiz yetarli emas."
+            : "Cartoons from #11 require 3 Credits! Not enough balance."
         );
         return;
       }
@@ -682,7 +591,6 @@ export default function Home() {
               <button
                 onClick={() => setTab("settings")}
                 className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                title={lang === "uz" ? "Sozlamalar" : "Settings"}
               >
                 ⚙️
               </button>
@@ -788,7 +696,7 @@ export default function Home() {
               ✕
             </button>
 
-            {/* 1. STUDIO */}
+            {/* 1. STUDIO (RASM & AVATAR GENERATOR) */}
             {tab === "studio" && (
               <div className="space-y-3">
                 <h3 className="text-2xl font-bold text-purple-400">
@@ -820,25 +728,42 @@ export default function Home() {
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder={lang === "uz" ? "Masalan: ayiq, olma, raketa..." : "e.g. bear, apple..."}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white"
                 />
                 <button
                   onClick={genImg}
-                  className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl font-bold text-sm"
+                  disabled={loadingImg}
+                  className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 rounded-xl font-bold text-sm shadow-lg"
                 >
                   {loadingImg
-                    ? "..."
+                    ? "⏳ Yaratilmoqda..."
                     : lang === "uz"
                     ? "Yaratish (5 Kredit)"
                     : "Generate (5 Credits)"}
                 </button>
+
                 {imgUrl && (
-                  <img src={imgUrl} alt={prompt} className="w-full h-64 object-cover rounded-2xl" />
+                  <div className="mt-4 p-3 bg-slate-950 rounded-2xl border border-purple-500/40 text-center">
+                    <img
+                      src={imgUrl}
+                      alt={prompt || "AI generated image"}
+                      className="w-full h-72 object-cover rounded-xl mb-2 shadow-md"
+                      onError={(e) => {
+                        // Agar pollinations serverida muammo bo'lsa, zahira generatorga o'tish
+                        (e.target as HTMLImageElement).src = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(
+                          prompt
+                        )}`;
+                      }}
+                    />
+                    <p className="text-xs text-purple-300 font-bold">
+                      ✨ {lang === "uz" ? "Yaratilgan rasm" : "Generated Image"}: "{prompt}"
+                    </p>
+                  </div>
                 )}
               </div>
             )}
 
-            {/* 2. EDUCATION (MULTIPLE QUESTIONS + TOPIC MATCHED OPTIONS) */}
+            {/* 2. EDUCATION */}
             {tab === "education" && (
               <div className="space-y-3">
                 <h3 className="text-2xl font-bold text-blue-400">
@@ -873,7 +798,7 @@ export default function Home() {
                       ? "Istalgan mavzu yoki savol yozing (masalan: sayyoralar, hayvonlar, mevalar)..."
                       : "Type any topic or question (e.g. planets, animals, fruits)..."
                   }
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white"
                 />
 
                 <button
@@ -959,7 +884,7 @@ export default function Home() {
               </div>
             )}
 
-            {/* 3. CERTIFICATE + DIRECT PNG DOWNLOAD */}
+            {/* 3. CERTIFICATE */}
             {tab === "certificate" && (
               <div className="space-y-3">
                 <h3 className="text-2xl font-bold text-pink-400">
@@ -990,7 +915,7 @@ export default function Home() {
                   value={childName}
                   onChange={(e) => setChildName(e.target.value)}
                   placeholder={lang === "uz" ? "Farzandingiz ismi" : "Child's name"}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white"
                 />
 
                 <input
@@ -1001,7 +926,7 @@ export default function Home() {
                       ? "Yutuq nomi (masalan: Mental arifmetika chempioni)"
                       : "Achievement (e.g. Math Champion)"
                   }
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white"
                 />
 
                 <button
@@ -1084,7 +1009,7 @@ export default function Home() {
               </div>
             )}
 
-            {/* 5. CARTOONS (120 ITEMS: 1..10 FREE, 11+ = 3 CREDITS) */}
+            {/* 5. MULTFILMLAR (SAYTNING O'ZIDA VIDEOPLEER) */}
             {tab === "cartoons" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
@@ -1102,157 +1027,4 @@ export default function Home() {
                   </p>
                 )}
 
-                {activeCartoon && (
-                  <div className="p-4 rounded-2xl bg-slate-950 border border-emerald-400/50 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-sm text-emerald-300">
-                        {activeCartoon.emoji}{" "}
-                        {lang === "uz" ? activeCartoon.titleUz : activeCartoon.titleEn}
-                      </span>
-                      <button
-                        onClick={() => setActiveCartoon(null)}
-                        className="text-xs text-slate-400 hover:text-white"
-                      >
-                        {lang === "uz" ? "Yopish" : "Close"}
-                      </button>
-                    </div>
-                    <p className="text-xs text-slate-300">
-                      {lang === "uz" ? activeCartoon.synopsisUz : activeCartoon.synopsisEn}
-                    </p>
-                    <a
-                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                        activeCartoon.youtubeQuery
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-block mt-1 px-4 py-2 bg-emerald-500 text-slate-950 rounded-xl text-xs font-extrabold"
-                    >
-                      {lang === "uz" ? "▶️ Multfilmni Tomosha Qilish" : "▶️ Watch Cartoon"}
-                    </a>
-                  </div>
-                )}
-
-                <div className="flex gap-2 flex-wrap">
-                  <input
-                    value={cartoonSearch}
-                    onChange={(e) => setCartoonSearch(e.target.value)}
-                    placeholder={
-                      lang === "uz" ? "Qidirish (nomi yoki 1..120)..." : "Search (name or 1..120)..."
-                    }
-                    className="flex-1 min-w-[180px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs"
-                  />
-                  {[
-                    { key: "all", label: lang === "uz" ? "Hammasi" : "All" },
-                    { key: lang === "uz" ? "Kulgili" : "Funny", label: lang === "uz" ? "😂 Kulgili" : "😂 Funny" },
-                    {
-                      key: lang === "uz" ? "Sarguzasht" : "Adventure",
-                      label: lang === "uz" ? "🧭 Sarguzasht" : "🧭 Adventure",
-                    },
-                    { key: lang === "uz" ? "Sehrli" : "Magic", label: lang === "uz" ? "✨ Sehrli" : "✨ Magic" },
-                  ].map((f) => (
-                    <button
-                      key={f.key}
-                      onClick={() => setCartoonFilter(f.key)}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold border ${
-                        cartoonFilter === f.key
-                          ? "bg-emerald-600 border-emerald-400"
-                          : "bg-slate-950 border-slate-800 text-slate-300"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
-                  {filteredCartoons.map((item) => {
-                    const freeOrUnlocked =
-                      item.id <= 10 || unlockedCartoonIds.includes(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => handleOpenCartoon(item)}
-                        className="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-400/60 text-left flex items-center justify-between gap-2 transition"
-                      >
-                        <div>
-                          <div className="text-xs font-bold text-white">
-                            {item.emoji} {lang === "uz" ? item.titleUz : item.titleEn}
-                          </div>
-                          <div className="text-[11px] text-slate-400">
-                            {(lang === "uz" ? item.tagUz : item.tagEn)} • {item.duration}
-                          </div>
-                        </div>
-                        <span
-                          className={`text-[10px] font-extrabold px-2 py-1 rounded-lg shrink-0 ${
-                            freeOrUnlocked
-                              ? "bg-emerald-500/20 text-emerald-300"
-                              : "bg-amber-500/20 text-amber-300"
-                          }`}
-                        >
-                          {freeOrUnlocked
-                            ? lang === "uz"
-                              ? "TEKIN"
-                              : "FREE"
-                            : lang === "uz"
-                            ? "3 KREDIT"
-                            : "3 CREDITS"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* SETTINGS */}
-            {tab === "settings" && (
-              <div className="space-y-2">
-                <h3 className="text-xl font-bold">
-                  ⚙️ {lang === "uz" ? "Sozlamalar" : "Settings"}
-                </h3>
-                <p className="text-sm text-slate-300">Sanjarbek Xabibullayev</p>
-                <p className="text-xs text-amber-400 font-bold">
-                  ⚡ {credits} {lang === "uz" ? "Kredit" : "Credits"}
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* BOTTOM DOCK */}
-      <footer className="w-full px-6 py-3 border-t border-white/10 backdrop-blur-lg bg-slate-900/80 z-30 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 sm:gap-4 bg-slate-950/80 px-4 py-2 rounded-2xl border border-white/10 mx-auto sm:mx-0">
-          <button onClick={() => setTab("studio")} className="p-2 text-center">
-            <span className="text-lg block">🎨</span>
-            <span className="text-[10px] text-slate-400">{lang === "uz" ? "Studio" : "Studio"}</span>
-          </button>
-          <button onClick={() => setTab("education")} className="p-2 text-center">
-            <span className="text-lg block">🎓</span>
-            <span className="text-[10px] text-slate-400">{lang === "uz" ? "Ta'lim" : "Learn"}</span>
-          </button>
-          <button onClick={() => setTab("certificate")} className="p-2 text-center">
-            <span className="text-lg block">📜</span>
-            <span className="text-[10px] text-slate-400">
-              {lang === "uz" ? "Sertifikat" : "Cert"}
-            </span>
-          </button>
-          <button onClick={() => setTab("audio")} className="p-2 text-center">
-            <span className="text-lg block">🎵</span>
-            <span className="text-[10px] text-slate-400">{lang === "uz" ? "Audio" : "Audio"}</span>
-          </button>
-          <button onClick={() => setTab("cartoons")} className="p-2 text-center">
-            <span className="text-lg block">🎬</span>
-            <span className="text-[10px] text-emerald-400 font-bold">
-              {lang === "uz" ? "Multfilm" : "Cartoons"}
-            </span>
-          </button>
-        </div>
-
-        <div className="text-xs font-extrabold text-amber-400 mx-auto sm:mx-0">
-          ⚡ {credits} {lang === "uz" ? "Kredit" : "Credits"}
-        </div>
-      </footer>
-    </div>
-  );
-}
+                {/* SAYTNING O'ZID
