@@ -8,13 +8,12 @@ type AspectRatio = "9:16" | "16:9";
 export default function Home() {
   const [lang, setLang] = useState<Lang>("uz");
   const [activeTab, setActiveTab] = useState<"buy" | "settings" | null>(null);
-  const [userCredits, setUserCredits] = useState<number>(50);
+  const [userCredits, setUserCredits] = useState<number>(44);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(true);
 
   const [topic, setTopic] = useState<string>("Kichik ayiqchaning kosmik sayohati");
   const [platform, setPlatform] = useState<"TikTok" | "Instagram" | "YouTube">("TikTok");
   const [ratio, setRatio] = useState<AspectRatio>("9:16");
-  const [modelName, setModelName] = useState<string>("kling-v1-6");
 
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string | null>(null);
@@ -37,8 +36,8 @@ export default function Home() {
     setIsGenerating(true);
     setStatusText(
       lang === "uz"
-        ? `Kling AI (${modelName}) serverida 3D video tayyorlanmoqda...`
-        : `Generating 3D video on Kling AI (${modelName})...`
+        ? "Kling AI serverida 3D video tayyorlanmoqda... (Kutib turing)"
+        : "Generating 3D video on Kling AI server... (Please wait)"
     );
 
     try {
@@ -49,7 +48,6 @@ export default function Home() {
           topic: topic.trim() || "Cute baby bear adventure",
           platform,
           ratio,
-          model_name: modelName,
         }),
       });
 
@@ -60,20 +58,20 @@ export default function Home() {
         setGeneratedVideoUrl(data.videoUrl);
         setStatusText(
           lang === "uz"
-            ? "Video muvaffaqiyatli yaratildi!"
-            : "Video generated successfully!"
+            ? "Video muvaffaqiyatli yaratildi! 🎉"
+            : "Video generated successfully! 🎉"
         );
       } else if (data.taskId) {
         setStatusText(
           lang === "uz"
-            ? `Vazifa qabul qilindi (${modelName}, Task ID: ${data.taskId}).`
-            : `Task queued (${modelName}, Task ID: ${data.taskId}).`
+            ? `Vazifa Kling AI platformasiga yuborildi (Task ID: ${data.taskId}). Server videoni ishlamoqda...`
+            : `Task sent to Kling AI (Task ID: ${data.taskId}). Processing video...`
         );
       } else {
         setStatusText(
           lang === "uz"
-            ? `API Xabar (${modelName}): ${data.message || "Javob olindi."}`
-            : `API Message (${modelName}): ${data.message || "Response received."}`
+            ? `API Xabar: ${data.message || "Serverdan javob olindi."}`
+            : `API Message: ${data.message || "Response received."}`
         );
       }
     } catch {
@@ -236,9 +234,7 @@ export default function Home() {
             </span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-white via-purple-100 to-cyan-200 bg-clip-text text-transparent">
-            {lang === "uz"
-              ? "3D Video Generatori"
-              : "3D Video Generator"}
+            {lang === "uz" ? "3D Video Generatori" : "3D Video Generator"}
           </h2>
           <p className="text-slate-300 text-sm">
             {lang === "uz"
@@ -247,38 +243,25 @@ export default function Home() {
           </p>
         </div>
 
-        {/* PLATFORM + MODEL */}
-        <div className="w-full flex flex-wrap items-center justify-between gap-3 bg-slate-900/75 backdrop-blur-md border border-white/10 p-3.5 rounded-2xl">
-          <div className="flex gap-2 flex-wrap">
-            {(["TikTok", "Instagram", "YouTube"] as const).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  setPlatform(p);
-                  setRatio(p === "YouTube" ? "16:9" : "9:16");
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                  platform === p
-                    ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md"
-                    : "bg-slate-800/90 text-slate-300 hover:bg-slate-700"
-                }`}
-              >
-                {p} ({p === "YouTube" ? "16:9" : "9:16"})
-              </button>
-            ))}
-          </div>
-
-          <select
-            value={modelName}
-            onChange={(e) => setModelName(e.target.value)}
-            aria-label="Kling Model"
-            className="bg-slate-800/90 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-cyan-200 focus:outline-none focus:border-purple-400"
-          >
-            <option value="kling-v1-6">kling-v1-6</option>
-            <option value="kling-v2-master">kling-v2-master</option>
-            <option value="kling-v1-5">kling-v1-5</option>
-          </select>
+        {/* PLATFORM SELECTION */}
+        <div className="w-full flex items-center justify-center gap-2 bg-slate-900/75 backdrop-blur-md border border-white/10 p-3.5 rounded-2xl">
+          {(["TikTok", "Instagram", "YouTube"] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => {
+                setPlatform(p);
+                setRatio(p === "YouTube" ? "16:9" : "9:16");
+              }}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                platform === p
+                  ? "bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md"
+                  : "bg-slate-800/90 text-slate-300 hover:bg-slate-700"
+              }`}
+            >
+              {p} ({p === "YouTube" ? "16:9" : "9:16"})
+            </button>
+          ))}
         </div>
 
         {/* FORM */}
