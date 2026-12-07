@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 interface StoryAudio {
   id: string;
@@ -86,14 +86,51 @@ const LESSON_BANKS: Record<string, QuizQuestion[]> = {
   ],
 };
 
+// O'zbekcha so'zlarni aniq inglizcha promptga o'girish
+function translateUzbekToEnglishPrompt(input: string, mode: "avatar" | "scene"): string {
+  const dictionary: Array<[RegExp, string]> = [
+    [/\bayiqcha\b|\bayiq\b/gi, "cute brown teddy bear"],
+    [/\bquyoncha\b|\bquyon\b/gi, "cute white rabbit"],
+    [/\bmushukcha\b|\bmushuk\b/gi, "cute kitten"],
+    [/\bkuchukcha\b|\bkuchuk\b|\bit\b/gi, "cute puppy"],
+    [/\bsher\b/gi, "cute baby lion"],
+    [/\btulki\b/gi, "cute orange fox"],
+    [/\bbo'ri\b|\bbori\b/gi, "cute wolf cub"],
+    [/\bot\b|\botcha\b/gi, "cute pony"],
+    [/\bfil\b/gi, "cute baby elephant"],
+    [/\bqush\b|\bqushcha\b/gi, "cute little bird"],
+    [/\bsabzi\b/gi, "eating a fresh carrot"],
+    [/\basal\b/gi, "honey pot"],
+    [/\bo'rmon\b|\bormon\b/gi, "magical green forest"],
+    [/\byulduz\b|\byulduzlar\b/gi, "glowing stars and night sky"],
+    [/\boy\b/gi, "smiling crescent moon"],
+    [/\bkamalak\b/gi, "colorful rainbow"],
+    [/\bqizcha\b|\bqiz\b/gi, "cute little girl"],
+    [/\bbolakay\b|\bbola\b/gi, "cute little boy"],
+  ];
+
+  let translated = input.toLowerCase();
+  for (const [pattern, replacement] of dictionary) {
+    translated = translated.replace(pattern, replacement);
+  }
+
+  if (mode === "avatar") {
+    return `3d pixar style cute character avatar portrait, centered head and shoulders, ${translated}, clean soft background, big friendly eyes, high quality render`;
+  }
+
+  return `3d pixar style children storybook illustration, ${translated}, vibrant colors, warm lighting, high detail`;
+}
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState<string | null>(null);
   const [userCredits, setUserCredits] = useState<number>(50);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
-  // 1. AI Studio state
+  // 1. AI Studio & Avatar state
+  const [studioMode, setStudioMode] = useState<"avatar" | "scene">("avatar");
   const [promptText, setPromptText] = useState<string>("");
   const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
+  const [usedEnglishPrompt, setUsedEnglishPrompt] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [studioError, setStudioError] = useState<string | null>(null);
 
@@ -120,8 +157,12 @@ export default function Home() {
   const [stories, setStories] = useState<StoryAudio[]>(AUDIO_STORIES);
   const [selectedStory, setSelectedStory] = useState<StoryAudio>(AUDIO_STORIES[0]);
   const [customAudioPrompt, setCustomAudioPrompt] = useState<string>("");
-  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
+  const [isPlayingMelody, setIsPlayingMelody] = useState<boolean>(false);
+  const [audioNotice, setAudioNotice] = useState<string | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const melodyTimerRef = useRef<number | null>(null);
 
   const handleGoogleLogin = () => {
     setIsLoggedIn(true);
@@ -139,22 +180,23 @@ export default function Home() {
     return true;
   };
 
-  // 1. Rasm generatsiya
+  // 1. Avatar / Rasm generatsiya
   const handleGenerateImage = () => {
     setStudioError(null);
     const cleanPrompt = promptText.trim();
     if (!cleanPrompt) {
-      setStudioError("Iltimos, rasm uchun tavsif yozing (masalan: quyoncha sabzi yeyayotgani).");
+      setStudioError("Iltimos, avatar yoki rasm uchun so'z yozing (masalan: ayiq).");
       return;
     }
     if (!spendCredits(5, setStudioError)) return;
 
     setIsGenerating(true);
-    const enhancedPrompt = encodeURIComponent(
-      `3d pixar style cute children illustration, bright colorful fantasy world, ${cleanPrompt}, high detail, soft lighting`
-    );
+    const englishPrompt = translateUzbekToEnglishPrompt(cleanPrompt, studioMode);
+    setUsedEnglishPrompt(englishPrompt);
+
+    const encoded = encodeURIComponent(englishPrompt);
     const randomSeed = Math.floor(Math.random() * 100000);
-    const imageUrl = `https://image.pollinations.ai/prompt/${enhancedPrompt}?width=768&height=768&seed=${randomSeed}&nologo=true`;
+    const imageUrl = `https://image.pollinations.ai/prompt/${encoded}?width=768&height=768&seed=${randomSeed}&nologo=true`;
 
     const img = new Image();
     img.onload = () => {
@@ -212,17 +254,68 @@ export default function Home() {
     });
   };
 
-  // 4. Yangi audio ertak/alla yaratish va o'qish
-  const handleSpeakText = (textToSpeak: string) => {
+  // 4. Mayin alla / ertak ohangi (Web Audio API)
+  const stopAudioPlayback = () => {
+    if (melodyTimerRef.current !== null) {
+      window.clearInterval(melodyTimerRef.current);
+      melodyTimerRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      audioCtxRef.current.close().catch(() => {});
+      audioCtxRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      utterance.lang = "uz-UZ";
-      utterance.rate = 0.92;
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      window.speechSynthesis.speak(utterance);
+    }
+    setIsPlayingMelody(false);
+  };
+
+  const playGentleLullabyMelody = (story: StoryAudio) => {
+    stopAudioPlayback();
+    setSelectedStory(story);
+    setAudioNotice(
+      "Qurilmada tabiiy o'zbekcha ovoz (TTS) cheklanganligi sababli mayin alla/ertak ohangi yoqildi va matn quyida ko'rsatildi."
+    );
+
+    try {
+      const AudioContextClass =
+        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioContextClass();
+      audioCtxRef.current = ctx;
+
+      // Mayin pentatonik notalar (Hz)
+      const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66];
+      let step = 0;
+
+      const playTone = (freq: number) => {
+        if (!audioCtxRef.current) return;
+        const now = audioCtxRef.current.currentTime;
+        const osc = audioCtxRef.current.createOscillator();
+        const gain = audioCtxRef.current.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+
+        osc.connect(gain);
+        gain.connect(audioCtxRef.current.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.15);
+      };
+
+      playTone(notes[0]);
+      setIsPlayingMelody(true);
+
+      melodyTimerRef.current = window.setInterval(() => {
+        step = (step + 1) % notes.length;
+        playTone(notes[step]);
+      }, 950);
+    } catch {
+      setIsPlayingMelody(false);
     }
   };
 
@@ -238,21 +331,13 @@ export default function Home() {
     const newStory: StoryAudio = {
       id: String(Date.now()),
       title: cleanTopic,
-      category: "AI Audio Ertak / Alla",
+      category: "AI Ertak / Alla Matni",
       duration: "01:30",
       text: `Sehrli kechada "${cleanTopic}" haqida chiroyli ertak boshlanadi. Yulduzlar porlab, barcha bolalarga quvonch va shirin tushlar ulashadi.`,
     };
 
     setStories((prev) => [newStory, ...prev]);
-    setSelectedStory(newStory);
-    handleSpeakText(newStory.text);
-  };
-
-  const handleStopStory = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setIsSpeaking(false);
+    playGentleLullabyMelody(newStory);
   };
 
   return (
@@ -339,7 +424,7 @@ export default function Home() {
           Quyidagi 4 ta bo'limdan birini tanlang yoki pastki menyu ikonkalarini bosib darhol foydalaning.
         </p>
 
-        {/* QUICK ACCESS CARDS (4 MAIN MODULES) */}
+        {/* QUICK ACCESS CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-5xl">
           <div
             onClick={() => setActiveTab("studio")}
@@ -382,18 +467,18 @@ export default function Home() {
               🎵
             </div>
             <h3 className="text-lg font-bold text-white mb-1">Audio & Allalar</h3>
-            <p className="text-xs text-slate-400">AI tomonidan aytiladigan audio ertak va allalar</p>
+            <p className="text-xs text-slate-400">Ertak/alla matnlari va mayin ohangli pleer</p>
           </div>
         </div>
       </main>
 
-      {/* POPUP / MODAL WINDOWS FOR MENU ITEMS */}
+      {/* POPUP / MODAL WINDOWS */}
       {activeTab && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-purple-500/40 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative my-auto max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => {
-                handleStopStory();
+                stopAudioPlayback();
                 setActiveTab(null);
               }}
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
@@ -401,18 +486,42 @@ export default function Home() {
               ✕
             </button>
 
-            {/* 1. AI STUDIO */}
+            {/* 1. AI STUDIO & AVATAR */}
             {activeTab === "studio" && (
               <div>
                 <h3 className="text-2xl font-bold text-purple-400 mb-2">🎨 AI Studio & Avatar Generator</h3>
-                <p className="text-slate-300 text-sm mb-4">
-                  Bolalar uchun sehrli 3D uslubdagi rasmlar va personajlar generatsiya qiling.
+                <p className="text-slate-300 text-sm mb-3">
+                  Rejimni tanlang va qahramonni yozing (masalan: <span className="text-purple-300 font-semibold">ayiq</span>).
                 </p>
+
+                <div className="flex gap-2 mb-3">
+                  <button
+                    onClick={() => setStudioMode("avatar")}
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition ${
+                      studioMode === "avatar"
+                        ? "bg-purple-600 border-purple-400 text-white"
+                        : "bg-slate-950 border-slate-700 text-slate-300"
+                    }`}
+                  >
+                    🧸 Avatar (Portret)
+                  </button>
+                  <button
+                    onClick={() => setStudioMode("scene")}
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold border transition ${
+                      studioMode === "scene"
+                        ? "bg-pink-600 border-pink-400 text-white"
+                        : "bg-slate-950 border-slate-700 text-slate-300"
+                    }`}
+                  >
+                    🌄 Ertak Sahna Rasmi
+                  </button>
+                </div>
+
                 <textarea
                   value={promptText}
                   onChange={(e) => setPromptText(e.target.value)}
                   className="w-full h-24 bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm mb-3 text-white"
-                  placeholder="Masalan: quyoncha sabzi yeyayotgani..."
+                  placeholder="Masalan: ayiq yoki quyoncha sabzi yeyayotgani..."
                 />
 
                 {studioError && (
@@ -424,17 +533,26 @@ export default function Home() {
                   disabled={isGenerating}
                   className="w-full py-3 bg-gradient-to-r from-purple-500 to-pink-500 disabled:opacity-60 rounded-xl font-bold hover:opacity-90 transition"
                 >
-                  {isGenerating ? "⏳ Rasm yaratilmoqda..." : "Rasm Generatsiya Qilish (5 Kredit)"}
+                  {isGenerating
+                    ? "⏳ Yaratilmoqda..."
+                    : studioMode === "avatar"
+                    ? "Avatar Yaratish (5 Kredit)"
+                    : "Rasm Generatsiya Qilish (5 Kredit)"}
                 </button>
 
                 {generatedImageUrl && (
                   <div className="mt-4 p-3 bg-slate-950 rounded-2xl border border-purple-500/30">
                     <img
                       src={generatedImageUrl}
-                      alt={promptText || "Yaratilgan AI rasm"}
+                      alt={promptText || "Yaratilgan avatar/rasm"}
                       className="w-full h-64 object-cover rounded-xl mb-2"
                     />
-                    <p className="text-xs text-slate-300 truncate">{promptText}</p>
+                    <p className="text-xs text-white font-semibold">So'rov: {promptText}</p>
+                    {usedEnglishPrompt && (
+                      <p className="text-[11px] text-slate-400 mt-1 break-words">
+                        AI prompt: {usedEnglishPrompt}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -571,7 +689,7 @@ export default function Home() {
               <div>
                 <h3 className="text-2xl font-bold text-amber-400 mb-2">🎵 AI Audioteka & Allalar</h3>
                 <p className="text-slate-300 text-sm mb-3">
-                  Tayyor ertak/allani tanlang yoki yangi audio ertak/alla yarating.
+                  Tayyor ertak/allani tanlang yoki yangi mavzu yarating.
                 </p>
 
                 <div className="flex gap-2 mb-3">
@@ -594,14 +712,17 @@ export default function Home() {
                   <p className="text-rose-400 text-xs mb-3 font-medium">{audioError}</p>
                 )}
 
+                {audioNotice && (
+                  <p className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 mb-3">
+                    {audioNotice}
+                  </p>
+                )}
+
                 <div className="space-y-2 mb-4 max-h-40 overflow-y-auto pr-1">
                   {stories.map((story) => (
                     <div
                       key={story.id}
-                      onClick={() => {
-                        setSelectedStory(story);
-                        handleSpeakText(story.text);
-                      }}
+                      onClick={() => playGentleLullabyMelody(story)}
                       className={`p-3 rounded-xl border cursor-pointer flex items-center justify-between transition ${
                         selectedStory.id === story.id
                           ? "bg-amber-500/20 border-amber-400/60"
@@ -614,7 +735,7 @@ export default function Home() {
                           {story.category} • {story.duration}
                         </p>
                       </div>
-                      <span className="text-lg">▶️</span>
+                      <span className="text-lg">🎵</span>
                     </div>
                   ))}
                 </div>
@@ -624,16 +745,16 @@ export default function Home() {
                     <span className="text-sm font-bold text-amber-300">{selectedStory.title}</span>
                     <span className="text-xs text-slate-400">{selectedStory.duration}</span>
                   </div>
-                  <p className="text-xs text-slate-300 mb-3 leading-relaxed">{selectedStory.text}</p>
+                  <p className="text-xs text-slate-200 mb-3 leading-relaxed">{selectedStory.text}</p>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => handleSpeakText(selectedStory.text)}
+                      onClick={() => playGentleLullabyMelody(selectedStory)}
                       className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition"
                     >
-                      {isSpeaking ? "🔊 O'qilmoqda..." : "▶️ Eshitish"}
+                      {isPlayingMelody ? "🎶 Mayin Ohang Yangramoqda..." : "▶️ Mayin Ohangni Yoqish"}
                     </button>
                     <button
-                      onClick={handleStopStory}
+                      onClick={stopAudioPlayback}
                       className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs transition"
                     >
                       ⏹ To'xtatish
@@ -757,4 +878,3 @@ export default function Home() {
     </div>
   );
 }
- 
