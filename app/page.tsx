@@ -16,6 +16,16 @@ interface GameDef {
   descEn: string;
 }
 
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  color: string;
+  size: number;
+}
+
 const GAMES_CATALOG: GameDef[] = [
   {
     id: 1,
@@ -24,9 +34,9 @@ const GAMES_CATALOG: GameDef[] = [
     categoryUz: "Transport",
     categoryEn: "Driving",
     type: "driving",
-    accent: "#fbbf24",
-    descUz: "Taksi mashinasida yo'l harakati qoidalariga amal qilib, mashinalarni quvib o'ting.",
-    descEn: "Drive a yellow cab through realistic highway traffic.",
+    accent: "#facc15",
+    descUz: "Shahar trassasida faralar, reflektorlar va tirbandlik bilan dinamik haydash.",
+    descEn: "Dynamic city driving with glowing headlights, reflections, and traffic.",
   },
   {
     id: 2,
@@ -36,8 +46,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Space",
     type: "lander",
     accent: "#38bdf8",
-    descUz: "Gravitatsiya va yonilg'ini nazorat qilib, raketani maydonchaga tekkizing.",
-    descEn: "Control thrust and fuel to land your rocket softly on the pad.",
+    descUz: "Kosmik tumanlikda raketani yonilg'i va tortish kuchi bilan maydonchaga qo'ndiring.",
+    descEn: "Land your rocket with realistic thrust, glow, and fuel management.",
   },
   {
     id: 3,
@@ -47,8 +57,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Racing",
     type: "driving",
     accent: "#f43f5e",
-    descUz: "Yuqori tezlik va Nitro bilan trassada rekord masofani bosing.",
-    descEn: "Use Nitro speed on the highway and avoid high-speed crashes.",
+    descUz: "Yuqori tezlikdagi sport mashinasi va yonilg'i izlari bilan rekord qo'ying.",
+    descEn: "High-speed arcade racer with speed lines and glowing car details.",
   },
   {
     id: 4,
@@ -58,8 +68,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Maritime",
     type: "sea",
     accent: "#2dd4bf",
-    descUz: "Suv to'lqinlarida kemani kompas va yo'nalish bo'yicha boshqaring.",
-    descEn: "Navigate cargo ships safely through sea waves and reefs.",
+    descUz: "To'lqinli okeanda yorug'likli kema va xavfli minalar orasida manevr qiling.",
+    descEn: "Navigate glowing sea lanes and dodge mines across animated waves.",
   },
   {
     id: 5,
@@ -69,8 +79,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Flight",
     type: "flappy",
     accent: "#a78bfa",
-    descUz: "Parrakli dronni havo koridorida barqaror uchiring.",
-    descEn: "Keep the rotor drone airborne through tight obstacle gaps.",
+    descUz: "Yorqin LED chiroqli dronni havo darvozalari orasidan aniq uchiring.",
+    descEn: "Fly a glowing LED drone through illuminated aerial gates.",
   },
   {
     id: 6,
@@ -80,8 +90,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Shooting",
     type: "shooting",
     accent: "#ef4444",
-    descUz: "Harakatlanuvchi nishonlarni mo'ljalga olib aniq otish mashqi.",
-    descEn: "Aim with precision and hit moving targets before time expires.",
+    descUz: "Optik nishon va lazer mo'ljali bilan harakatlanuvchi nishonlarni uring.",
+    descEn: "Precision target shooting with glowing optics and hit bursts.",
   },
   {
     id: 7,
@@ -91,8 +101,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Drift",
     type: "driving",
     accent: "#c084fc",
-    descUz: "Tungi ko'chalarda o'tkir burilishlar va drift ballarini to'plang.",
-    descEn: "Perform night street drifts and build your combo multiplier.",
+    descUz: "Tungi neon chiroqlar ostida tezlik va manevr aniqligini sinang.",
+    descEn: "Night street action with neon lighting and fast lane shifts.",
   },
   {
     id: 8,
@@ -102,8 +112,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Rescue",
     type: "flappy",
     accent: "#4ade80",
-    descUz: "Vertolyotni o'rmon daraxtlari ustidan xavfsiz uchirib o'ting.",
-    descEn: "Pilot a rescue helicopter safely over dense forest canopies.",
+    descUz: "Qutqaruv vertolyotini qorong'i havo yo'lagida chiroqlar bilan boshqaring.",
+    descEn: "Pilot a rescue craft with searchlights through aerial obstacles.",
   },
   {
     id: 9,
@@ -113,8 +123,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Rail",
     type: "driving",
     accent: "#fb923c",
-    descUz: "Temir yo'l magistralida og'ir lokomotivni boshqaring.",
-    descEn: "Drive a heavy diesel locomotive smoothly along express tracks.",
+    descUz: "Tezyurar lokomotivni yo'laklarda xavfsiz va tezkor boshqaring.",
+    descEn: "Fast express rail simulation with dynamic obstacle avoidance.",
   },
   {
     id: 10,
@@ -124,8 +134,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Submarine",
     type: "sea",
     accent: "#0ea5e9",
-    descUz: "Suv osti kemasi bilan okean tubidagi qoyalardan o'ting.",
-    descEn: "Explore deep oceanic trenches while maintaining hull integrity.",
+    descUz: "Chuqur dengizda yorug'likli skaut kemani xavflardan olib o'ting.",
+    descEn: "Deep-sea scout navigation with glowing hull lighting.",
   },
   {
     id: 11,
@@ -135,8 +145,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Offroad",
     type: "driving",
     accent: "#eab308",
-    descUz: "Toshloq tog' yo'lida 4x4 pikapni muvozanatda ushlang.",
-    descEn: "Navigate steep mountain trails using heavy 4x4 traction.",
+    descUz: "Og'ir 4x4 yo'ltanlamas bilan tezkor trassada harakatlaning.",
+    descEn: "Heavy 4x4 offroad run with bright headlights and obstacles.",
   },
   {
     id: 12,
@@ -146,8 +156,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Aviation",
     type: "lander",
     accent: "#60a5fa",
-    descUz: "Yo'lovchi samolyotini shamol sharoitida uchish-qo'nish yo'lagiga qo'ndiring.",
-    descEn: "Land a commercial airliner gently on the illuminated runway.",
+    descUz: "Kosmik/havo modulini aniqlik bilan qo'nish maydonchasiga qo'ndiring.",
+    descEn: "Precision landing challenge with thrust and horizontal control.",
   },
   {
     id: 13,
@@ -157,8 +167,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Emergency",
     type: "shooting",
     accent: "#f97316",
-    descUz: "Suv purkagich bilan olov nuqtalarini tezkor o'chiring.",
-    descEn: "Aim high-pressure water streams to extinguish active fires.",
+    descUz: "Favqulodda nishonlarni tezkor nishonga olib, yuqori ball to'plang.",
+    descEn: "Fast-paced emergency target lock and hit scoring.",
   },
   {
     id: 14,
@@ -168,8 +178,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Utility",
     type: "driving",
     accent: "#bae6fd",
-    descUz: "Qorli trassada og'ir Snowplow texnikasi bilan yo'l oching.",
-    descEn: "Clear thick snow drifts off icy mountain highways.",
+    descUz: "Qishki trassada maxsus texnika bilan to'siqlardan o'ting.",
+    descEn: "Winter highway driving with high-contrast lighting.",
   },
   {
     id: 15,
@@ -179,8 +189,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Industrial",
     type: "lander",
     accent: "#f59e0b",
-    descUz: "Port kranida og'ir konteynerlarni kema palubasiga tushiring.",
-    descEn: "Lower heavy shipping containers accurately onto cargo holds.",
+    descUz: "Yuk modulini boshqarib, pastki maydonchaga xavfsiz tushiring.",
+    descEn: "Align and lower your craft onto the illuminated landing pad.",
   },
   {
     id: 16,
@@ -190,8 +200,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Patrol",
     type: "sea",
     accent: "#06b6d4",
-    descUz: "Tezkor katerda sohil bo'yidagi to'siqlarni aylanib o'ting.",
-    descEn: "Slice through coastal chop in a high-speed rescue cutter.",
+    descUz: "Tezkor patrul kateri bilan to'lqinlar orasida manevr qiling.",
+    descEn: "High-speed patrol boat handling across glowing waves.",
   },
   {
     id: 17,
@@ -201,8 +211,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Rover",
     type: "driving",
     accent: "#f97316",
-    descUz: "Qizil sayyorada Mars roverini kraterlar orasida yuriting.",
-    descEn: "Traverse Martian dunes and crater ridges in a six-wheel rover.",
+    descUz: "Mars trassasida tezlik va manevrni sinab ko'ring.",
+    descEn: "Fast-paced rover run past hazards.",
   },
   {
     id: 18,
@@ -212,8 +222,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Transit",
     type: "driving",
     accent: "#a855f7",
-    descUz: "Shahar aylanma ko'chasida stansiyalar bo'ylab avtobusni boshqaring.",
-    descEn: "Drive a double-decker bus through neon-lit transit corridors.",
+    descUz: "Tungi shahar marshrutida xavfsiz haydash simulyatsiyasi.",
+    descEn: "Night route driving challenge with traffic.",
   },
   {
     id: 19,
@@ -223,8 +233,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Rally",
     type: "driving",
     accent: "#facc15",
-    descUz: "Cho'l qumlarida rally mashinasi bilan burilishlarni bajaring.",
-    descEn: "Power-slide across sand dunes in a turbocharged rally car.",
+    descUz: "Rally tezligida to'siqlardan o'tib rekord o'rnating.",
+    descEn: "High-speed rally challenge across lanes.",
   },
   {
     id: 20,
@@ -234,8 +244,8 @@ const GAMES_CATALOG: GameDef[] = [
     categoryEn: "Pro Sim",
     type: "driving",
     accent: "#ec4899",
-    descUz: "Eng tezkor va murakkab 20-o'yin: professional poyga va manevr.",
-    descEn: "The ultimate simulation test: maximum speed, heavy traffic.",
+    descUz: "20-o'yin: eng yuqori tezlik va keskin manevrlar.",
+    descEn: "Game #20: fast-paced pro simulator challenge.",
   },
 ];
 
@@ -255,15 +265,48 @@ export default function Home() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const gameStateRef = useRef({
     lane: 1,
-    posY: 280,
+    posX: 190,
+    posY: 85,
+    velX: 0,
     velY: 0,
+    thrusting: false,
     fuel: 100,
-    crosshairX: 180,
-    crosshairY: 180,
-    targets: [] as Array<{ x: number; y: number; r: number; dx: number; dy: number }>,
-    obstacles: [] as Array<{ lane: number; y: number; speed: number }>,
+    crosshairX: 190,
+    crosshairY: 165,
+    targets: [
+      { x: 105, y: 95, r: 22, dx: 2.3, dy: 1.7 },
+      { x: 275, y: 155, r: 24, dx: -2.1, dy: 1.5 },
+      { x: 190, y: 230, r: 20, dx: 1.8, dy: -1.6 },
+    ],
+    obstacles: [] as Array<{ lane: number; y: number; speed: number; gapY?: number; x?: number }>,
+    particles: [] as Particle[],
     score: 0,
   });
+
+  const resetEngineState = () => {
+    setScore(0);
+    setFuel(100);
+    setGameOver(false);
+    gameStateRef.current = {
+      lane: 1,
+      posX: 190,
+      posY: 85,
+      velX: 0,
+      velY: 0,
+      thrusting: false,
+      fuel: 100,
+      crosshairX: 190,
+      crosshairY: 165,
+      targets: [
+        { x: 105, y: 95, r: 22, dx: 2.3, dy: 1.7 },
+        { x: 275, y: 155, r: 24, dx: -2.1, dy: 1.5 },
+        { x: 190, y: 230, r: 20, dx: 1.8, dy: -1.6 },
+      ],
+      obstacles: [],
+      particles: [],
+      score: 0,
+    };
+  };
 
   const handleSelectGame = (game: GameDef) => {
     setGameNotice(null);
@@ -281,49 +324,42 @@ export default function Home() {
       setUnlockedGameIds((prev) => [...prev, game.id]);
     }
     setSelectedGame(game);
-    setScore(0);
-    setFuel(100);
-    setGameOver(false);
-
-    gameStateRef.current = {
-      lane: 1,
-      posY: 220,
-      velY: 0,
-      fuel: 100,
-      crosshairX: 180,
-      crosshairY: 180,
-      targets: [
-        { x: 100, y: 100, r: 18, dx: 2, dy: 1.5 },
-        { x: 260, y: 150, r: 22, dx: -1.8, dy: 1 },
-      ],
-      obstacles: [],
-      score: 0,
-    };
-
+    resetEngineState();
     setActiveTab("games");
   };
 
-  const restartGame = () => {
-    setScore(0);
-    setFuel(100);
-    setGameOver(false);
-    gameStateRef.current = {
-      lane: 1,
-      posY: 220,
-      velY: 0,
-      fuel: 100,
-      crosshairX: 180,
-      crosshairY: 180,
-      targets: [
-        { x: 100, y: 100, r: 18, dx: 2, dy: 1.5 },
-        { x: 260, y: 150, r: 22, dx: -1.8, dy: 1 },
-      ],
-      obstacles: [],
-      score: 0,
-    };
+  const spawnBurst = (x: number, y: number, color: string, count = 18) => {
+    const st = gameStateRef.current;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 1.4 + Math.random() * 3.8;
+      st.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd,
+        life: 26 + Math.floor(Math.random() * 14),
+        color,
+        size: 2.5 + Math.random() * 3,
+      });
+    }
   };
 
-  // Har bir o'yin turiga mos dinamik animatsiya
+  const fireShotAtCrosshair = () => {
+    const st = gameStateRef.current;
+    spawnBurst(st.crosshairX, st.crosshairY, "#fde047", 12);
+    st.targets.forEach((t) => {
+      const dist = Math.hypot(t.x - st.crosshairX, t.y - st.crosshairY);
+      if (dist <= t.r + 18) {
+        st.score += 50;
+        setScore(st.score);
+        spawnBurst(t.x, t.y, "#4ade80", 22);
+        t.x = 65 + Math.random() * 250;
+        t.y = 65 + Math.random() * 210;
+      }
+    });
+  };
+
   useEffect(() => {
     if (activeTab !== "games" || gameOver) return;
     const canvas = canvasRef.current;
@@ -342,256 +378,477 @@ export default function Home() {
         } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
           st.lane = Math.min(2, st.lane + 1);
         }
-      } else if (selectedGame.type === "lander" || selectedGame.type === "flappy") {
+      } else if (selectedGame.type === "lander") {
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+          st.velX = Math.max(-4.8, st.velX - 1.7);
+        } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+          st.velX = Math.min(4.8, st.velX + 1.7);
+        } else if (e.key === "ArrowUp" || e.key === " " || e.key.toLowerCase() === "w") {
+          st.thrusting = true;
+          st.velY = Math.max(-6.4, st.velY - 2.3);
+          st.fuel = Math.max(0, st.fuel - 2);
+          setFuel(st.fuel);
+        }
+      } else if (selectedGame.type === "flappy") {
         if (e.key === "ArrowUp" || e.key === " " || e.key.toLowerCase() === "w") {
           st.velY = -5.5;
-          if (selectedGame.type === "lander") {
-            st.fuel = Math.max(0, st.fuel - 3);
-            setFuel(st.fuel);
-          }
+          spawnBurst(78, st.posY + 8, selectedGame.accent, 10);
         }
       } else if (selectedGame.type === "shooting") {
-        if (e.key === "ArrowLeft") st.crosshairX = Math.max(30, st.crosshairX - 18);
-        if (e.key === "ArrowRight") st.crosshairX = Math.min(330, st.crosshairX + 18);
-        if (e.key === "ArrowUp") st.crosshairY = Math.max(30, st.crosshairY - 18);
-        if (e.key === "ArrowDown") st.crosshairY = Math.min(330, st.crosshairY + 18);
-        if (e.key === " " || e.key === "Enter") {
-          // Otish
-          st.targets.forEach((t) => {
-            const dist = Math.hypot(t.x - st.crosshairX, t.y - st.crosshairY);
-            if (dist < t.r + 12) {
-              st.score += 50;
-              setScore(st.score);
-              t.x = Math.random() * 260 + 50;
-              t.y = Math.random() * 180 + 40;
-            }
-          });
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+          st.crosshairX = Math.max(30, st.crosshairX - 22);
+        } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+          st.crosshairX = Math.min(canvas.width - 30, st.crosshairX + 22);
+        } else if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
+          st.crosshairY = Math.max(30, st.crosshairY - 22);
+        } else if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") {
+          st.crosshairY = Math.min(canvas.height - 30, st.crosshairY + 22);
+        } else if (e.key === " " || e.key === "Enter") {
+          fireShotAtCrosshair();
         }
       }
     };
 
+    const onKeyUp = () => {
+      gameStateRef.current.thrusting = false;
+    };
+
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
 
     const loop = () => {
       frame++;
       const st = gameStateRef.current;
       const w = canvas.width;
       const h = canvas.height;
+      ctx.shadowBlur = 0;
 
-      // 1. DRIVING & SEA TYPE
+      // 1. DRIVING & SEA (PLAY MARKET USLUBIDAGI YORUG'LIK VA GRAFIKA)
       if (selectedGame.type === "driving" || selectedGame.type === "sea") {
         const isSea = selectedGame.type === "sea";
-        ctx.fillStyle = isSea ? "#0c4a6e" : "#0f172a";
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        if (isSea) {
+          bgGrad.addColorStop(0, "#020617");
+          bgGrad.addColorStop(0.5, "#0c4a6e");
+          bgGrad.addColorStop(1, "#0369a1");
+        } else {
+          bgGrad.addColorStop(0, "#030712");
+          bgGrad.addColorStop(0.5, "#0f172a");
+          bgGrad.addColorStop(1, "#1e293b");
+        }
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Yo'laklar / to'lqinlar
-        ctx.strokeStyle = isSea ? "rgba(56, 189, 248, 0.3)" : "rgba(241, 245, 249, 0.25)";
-        ctx.lineWidth = 2;
         const laneW = w / 3;
+
+        // Yon devor / qirg'oq
+        ctx.fillStyle = isSea ? "#083344" : "#111827";
+        ctx.fillRect(0, 0, 12, h);
+        ctx.fillRect(w - 12, 0, 12, h);
+
+        // Chiziqlar
+        ctx.strokeStyle = isSea ? "rgba(125, 211, 252, 0.35)" : "rgba(253, 224, 71, 0.35)";
+        ctx.lineWidth = 2.5;
         for (let i = 1; i < 3; i++) {
           ctx.beginPath();
-          ctx.setLineDash([16, 16]);
-          ctx.lineDashOffset = -frame * 6;
+          ctx.setLineDash([20, 16]);
+          ctx.lineDashOffset = -frame * (isSea ? 5 : 9);
           ctx.moveTo(i * laneW, 0);
           ctx.lineTo(i * laneW, h);
           ctx.stroke();
         }
         ctx.setLineDash([]);
 
-        // To'siqlar yaratish
-        if (frame % 38 === 0) {
+        if (frame % 35 === 0) {
           st.obstacles.push({
             lane: Math.floor(Math.random() * 3),
-            y: -40,
-            speed: 4.5 + Math.random() * 2,
+            y: -48,
+            speed: (isSea ? 4.0 : 5.4) + Math.min(3.5, st.score * 0.015),
           });
         }
 
-        // To'siqlarni chizish
+        const playerX = st.lane * laneW + laneW / 2;
+        const playerY = h - 72;
+
         for (let i = st.obstacles.length - 1; i >= 0; i--) {
           const ob = st.obstacles[i];
           ob.y += ob.speed;
           const obX = ob.lane * laneW + laneW / 2;
 
-          ctx.fillStyle = isSea ? "#f43f5e" : "#ef4444";
-          ctx.beginPath();
           if (isSea) {
-            ctx.arc(obX, ob.y, 16, 0, Math.PI * 2);
+            // Yorqin qizil dengiz minasi
+            ctx.save();
+            ctx.shadowColor = "#f43f5e";
+            ctx.shadowBlur = 14;
+            const mineGrad = ctx.createRadialGradient(obX - 4, ob.y - 4, 3, obX, ob.y, 18);
+            mineGrad.addColorStop(0, "#fda4af");
+            mineGrad.addColorStop(1, "#e11d48");
+            ctx.fillStyle = mineGrad;
+            ctx.beginPath();
+            ctx.arc(obX, ob.y, 17, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           } else {
-            ctx.roundRect(obX - 18, ob.y - 20, 36, 40, 6);
-          }
-          ctx.fill();
+            // Qarshi avtomobil
+            ctx.save();
+            ctx.shadowColor = "#ef4444";
+            ctx.shadowBlur = 12;
+            const enemyGrad = ctx.createLinearGradient(obX - 20, ob.y - 24, obX + 20, ob.y + 24);
+            enemyGrad.addColorStop(0, "#f87171");
+            enemyGrad.addColorStop(1, "#b91c1c");
+            ctx.fillStyle = enemyGrad;
+            ctx.beginPath();
+            ctx.roundRect(obX - 21, ob.y - 25, 42, 50, 9);
+            ctx.fill();
 
-          // To'qnashuv
-          const playerX = st.lane * laneW + laneW / 2;
-          const playerY = h - 60;
-          if (ob.lane === st.lane && Math.abs(ob.y - playerY) < 32) {
+            // Old oyna va orqa chiroqlar
+            ctx.fillStyle = "#0f172a";
+            ctx.beginPath();
+            ctx.roundRect(obX - 15, ob.y - 14, 30, 12, 4);
+            ctx.fill();
+
+            ctx.fillStyle = "#fef08a";
+            ctx.fillRect(obX - 15, ob.y + 18, 8, 4);
+            ctx.fillRect(obX + 7, ob.y + 18, 8, 4);
+            ctx.restore();
+          }
+
+          if (ob.lane === st.lane && Math.abs(ob.y - playerY) < 35) {
+            spawnBurst(playerX, playerY, selectedGame.accent, 26);
             setGameOver(true);
             return;
           }
 
-          if (ob.y > h + 50) {
+          if (ob.y > h + 55) {
             st.obstacles.splice(i, 1);
             st.score += 10;
             setScore(st.score);
           }
         }
 
-        // O'yinchi mashinasi / kemasi
-        const px = st.lane * laneW + laneW / 2;
-        const py = h - 60;
-
-        ctx.fillStyle = selectedGame.accent;
-        ctx.beginPath();
+        // O'yinchi ob'ekti
         if (isSea) {
-          // Kema shakli
-          ctx.moveTo(px, py - 24);
-          ctx.lineTo(px + 18, py + 18);
-          ctx.lineTo(px - 18, py + 18);
-          ctx.closePath();
-        } else {
-          // G'ildirakli mashina
-          ctx.roundRect(px - 18, py - 22, 36, 44, 8);
-        }
-        ctx.fill();
+          ctx.save();
+          ctx.shadowColor = selectedGame.accent;
+          ctx.shadowBlur = 18;
 
-        // G'ildiraklar / tafsilot
-        if (!isSea) {
-          ctx.fillStyle = "#000000";
-          ctx.fillRect(px - 22, py - 18, 5, 10);
-          ctx.fillRect(px + 17, py - 18, 5, 10);
-          ctx.fillRect(px - 22, py + 8, 5, 10);
-          ctx.fillRect(px + 17, py + 8, 5, 10);
+          // Suv ko'pik izi
+          ctx.strokeStyle = "rgba(224, 242, 254, 0.65)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(playerX - 15, playerY + 24);
+          ctx.quadraticCurveTo(playerX, playerY + 42 + Math.sin(frame * 0.35) * 5, playerX + 15, playerY + 24);
+          ctx.stroke();
+
+          // Kema korpusi
+          const shipGrad = ctx.createLinearGradient(playerX, playerY - 28, playerX, playerY + 20);
+          shipGrad.addColorStop(0, "#ffffff");
+          shipGrad.addColorStop(0.5, selectedGame.accent);
+          shipGrad.addColorStop(1, "#0f766e");
+          ctx.fillStyle = shipGrad;
+          ctx.beginPath();
+          ctx.moveTo(playerX, playerY - 28);
+          ctx.lineTo(playerX + 22, playerY + 20);
+          ctx.lineTo(playerX - 22, playerY + 20);
+          ctx.closePath();
+          ctx.fill();
+
+          // Kapitan kabinasi
+          ctx.fillStyle = "#082f49";
+          ctx.beginPath();
+          ctx.arc(playerX, playerY + 4, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          // Faralar yorug'lik konuslari
+          const beamGrad = ctx.createLinearGradient(0, playerY - 26, 0, playerY - 96);
+          beamGrad.addColorStop(0, "rgba(254, 249, 195, 0.38)");
+          beamGrad.addColorStop(1, "rgba(254, 249, 195, 0)");
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(playerX - 16, playerY - 26);
+          ctx.lineTo(playerX - 32, playerY - 96);
+          ctx.lineTo(playerX + 32, playerY - 96);
+          ctx.lineTo(playerX + 16, playerY - 26);
+          ctx.closePath();
+          ctx.fill();
+
+          // G'ildiraklar
+          ctx.fillStyle = "#020617";
+          ctx.fillRect(playerX - 25, playerY - 19, 6, 13);
+          ctx.fillRect(playerX + 19, playerY - 19, 6, 13);
+          ctx.fillRect(playerX - 25, playerY + 8, 6, 13);
+          ctx.fillRect(playerX + 19, playerY + 8, 6, 13);
+
+          // Mashina korpusi + neon soya
+          ctx.save();
+          ctx.shadowColor = selectedGame.accent;
+          ctx.shadowBlur = 16;
+          const carGrad = ctx.createLinearGradient(playerX - 20, playerY - 25, playerX + 20, playerY + 25);
+          carGrad.addColorStop(0, "#ffffff");
+          carGrad.addColorStop(0.35, selectedGame.accent);
+          carGrad.addColorStop(1, "#78350f");
+          ctx.fillStyle = carGrad;
+          ctx.beginPath();
+          ctx.roundRect(playerX - 20, playerY - 25, 40, 50, 10);
+          ctx.fill();
+
+          // Shisha oyna va tom chizig'i
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.roundRect(playerX - 14, playerY - 13, 28, 13, 4);
+          ctx.fill();
+          ctx.fillRect(playerX - 12, playerY + 4, 24, 10);
+          ctx.restore();
         }
       }
 
-      // 2. LANDER TYPE (KOSMIK RAKETA QO'NISHI)
+      // 2. LANDER (KOSMIK RAKETA QO'NISHI — YORUG'LIK VA TULQINLI FON)
       else if (selectedGame.type === "lander") {
-        ctx.fillStyle = "#050b14";
+        const spaceGrad = ctx.createRadialGradient(w * 0.75, 70, 10, w * 0.5, h * 0.5, w);
+        spaceGrad.addColorStop(0, "#172554");
+        spaceGrad.addColorStop(0.55, "#090d1e");
+        spaceGrad.addColorStop(1, "#020617");
+        ctx.fillStyle = spaceGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Yulduzlar
-        ctx.fillStyle = "#ffffff";
-        for (let i = 0; i < 20; i++) {
-          const sx = (i * 47) % w;
-          const sy = (i * 83) % (h - 80);
-          ctx.fillRect(sx, sy, 2, 2);
+        // Yulduzlar va kosmik sayyora
+        for (let i = 0; i < 34; i++) {
+          const sx = (i * 59) % w;
+          const sy = (i * 73 + frame * 0.2) % (h - 55);
+          const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(frame * 0.05 + i));
+          ctx.fillStyle = `rgba(255, 255, 255, ${twinkle})`;
+          ctx.fillRect(sx, sy, i % 3 === 0 ? 2.5 : 1.5, i % 3 === 0 ? 2.5 : 1.5);
         }
 
-        // Gravitatsiya
-        st.velY += 0.18;
-        st.posY += st.velY;
-
-        // Platforma (Landing Pad)
-        const padX = w / 2 - 40;
-        const padY = h - 40;
-        ctx.fillStyle = "#22c55e";
-        ctx.fillRect(padX, padY, 80, 12);
-
-        // Raketa
-        ctx.fillStyle = selectedGame.accent;
+        const planetGrad = ctx.createRadialGradient(w - 64, 62, 6, w - 58, 68, 32);
+        planetGrad.addColorStop(0, "#7dd3fc");
+        planetGrad.addColorStop(0.7, "#0284c7");
+        planetGrad.addColorStop(1, "#082f49");
+        ctx.fillStyle = planetGrad;
         ctx.beginPath();
-        ctx.moveTo(w / 2, st.posY - 20);
-        ctx.lineTo(w / 2 + 14, st.posY + 16);
-        ctx.lineTo(w / 2 - 14, st.posY + 16);
+        ctx.arc(w - 58, 68, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        const gravity = st.fuel > 0 ? 0.14 : 0.11;
+        st.velY += gravity;
+        st.posX += st.velX;
+        st.posY += st.velY;
+        st.velX *= 0.94;
+
+        if (st.posX < 28) {
+          st.posX = 28;
+          st.velX = 0;
+        }
+        if (st.posX > w - 28) {
+          st.posX = w - 28;
+          st.velX = 0;
+        }
+
+        // Qo'nish maydonchasi
+        const padW = 98;
+        const padX = w / 2 - padW / 2;
+        const padY = h - 40;
+
+        ctx.save();
+        ctx.shadowColor = "#22c55e";
+        ctx.shadowBlur = 16;
+        const padGrad = ctx.createLinearGradient(padX, padY, padX, padY + 14);
+        padGrad.addColorStop(0, "#4ade80");
+        padGrad.addColorStop(1, "#15803d");
+        ctx.fillStyle = padGrad;
+        ctx.beginPath();
+        ctx.roundRect(padX, padY, padW, 13, 6);
+        ctx.fill();
+        ctx.restore();
+
+        // Raketa korpusi
+        ctx.save();
+        ctx.shadowColor = selectedGame.accent;
+        ctx.shadowBlur = 18;
+
+        const rocketGrad = ctx.createLinearGradient(st.posX - 14, st.posY - 22, st.posX + 14, st.posY + 14);
+        rocketGrad.addColorStop(0, "#ffffff");
+        rocketGrad.addColorStop(0.55, "#e2e8f0");
+        rocketGrad.addColorStop(1, "#94a3b8");
+        ctx.fillStyle = rocketGrad;
+        ctx.beginPath();
+        ctx.moveTo(st.posX, st.posY - 24);
+        ctx.lineTo(st.posX + 14, st.posY + 12);
+        ctx.lineTo(st.posX - 14, st.posY + 12);
         ctx.closePath();
         ctx.fill();
 
-        // Yong'in effekti
-        if (st.velY < 0) {
-          ctx.fillStyle = "#f97316";
+        // Oyna va qanotlar
+        ctx.fillStyle = selectedGame.accent;
+        ctx.beginPath();
+        ctx.arc(st.posX, st.posY - 4, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(st.posX - 14, st.posY + 5);
+        ctx.lineTo(st.posX - 23, st.posY + 17);
+        ctx.lineTo(st.posX - 14, st.posY + 14);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(st.posX + 14, st.posY + 5);
+        ctx.lineTo(st.posX + 23, st.posY + 17);
+        ctx.lineTo(st.posX + 14, st.posY + 14);
+        ctx.closePath();
+        ctx.fill();
+
+        if (st.thrusting && st.fuel > 0) {
+          const flameLen = 16 + Math.sin(frame * 0.85) * 7;
+          const flameGrad = ctx.createLinearGradient(st.posX, st.posY + 12, st.posX, st.posY + 12 + flameLen);
+          flameGrad.addColorStop(0, "#fef08a");
+          flameGrad.addColorStop(0.5, "#fb923c");
+          flameGrad.addColorStop(1, "#ef4444");
+          ctx.fillStyle = flameGrad;
           ctx.beginPath();
-          ctx.moveTo(w / 2 - 8, st.posY + 16);
-          ctx.lineTo(w / 2, st.posY + 32);
-          ctx.lineTo(w / 2 + 8, st.posY + 16);
+          ctx.moveTo(st.posX - 8, st.posY + 12);
+          ctx.lineTo(st.posX, st.posY + 12 + flameLen);
+          ctx.lineTo(st.posX + 8, st.posY + 12);
+          ctx.closePath();
           ctx.fill();
         }
+        ctx.restore();
 
-        // Qo'nish tekshiruvi
-        if (st.posY + 16 >= padY) {
-          if (Math.abs(st.velY) < 2.8 && st.fuel > 0) {
+        if (st.posY + 14 >= padY) {
+          const onPad = Math.abs(st.posX - w / 2) <= padW / 2 + 6;
+          const safeSpeed = Math.abs(st.velY) <= 4.2;
+          if (onPad && safeSpeed) {
             st.score += 100;
             setScore(st.score);
-            st.posY = 60;
+            st.fuel = Math.min(100, st.fuel + 35);
+            setFuel(st.fuel);
+            spawnBurst(st.posX, padY, "#4ade80", 24);
+            st.posX = w / 2;
+            st.posY = 75;
+            st.velX = 0;
             st.velY = 0;
           } else {
+            spawnBurst(st.posX, st.posY, "#f43f5e", 28);
             setGameOver(true);
             return;
           }
         }
       }
 
-      // 3. FLAPPY TYPE (DRON / VERTOLYOT)
+      // 3. FLAPPY (DRON / VERTOLYOT)
       else if (selectedGame.type === "flappy") {
-        ctx.fillStyle = "#09131d";
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+        skyGrad.addColorStop(0, "#090d1e");
+        skyGrad.addColorStop(0.6, "#1e1b4b");
+        skyGrad.addColorStop(1, "#312e81");
+        ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, h);
 
-        st.velY += 0.22;
+        st.velY += 0.21;
         st.posY += st.velY;
 
-        // To'siq ustunlar
-        if (frame % 70 === 0) {
-          const gapY = Math.random() * (h - 180) + 60;
-          st.obstacles.push({ lane: gapY, y: w, speed: 3 });
+        if (frame % 75 === 0) {
+          const gapY = 68 + Math.random() * (h - 190);
+          st.obstacles.push({ lane: gapY, y: w + 12, speed: 3.2 });
         }
 
         for (let i = st.obstacles.length - 1; i >= 0; i--) {
           const ob = st.obstacles[i];
           ob.y -= ob.speed;
 
-          ctx.fillStyle = "#334155";
-          // Yuqori ustun
-          ctx.fillRect(ob.y, 0, 36, ob.lane);
-          // Pastki ustun
-          ctx.fillRect(ob.y, ob.lane + 110, 36, h - (ob.lane + 110));
+          const pipeGrad = ctx.createLinearGradient(ob.y, 0, ob.y + 40, 0);
+          pipeGrad.addColorStop(0, "#1e293b");
+          pipeGrad.addColorStop(0.5, "#475569");
+          pipeGrad.addColorStop(1, "#1e293b");
+          ctx.fillStyle = pipeGrad;
+          ctx.fillRect(ob.y, 0, 40, ob.lane);
+          ctx.fillRect(ob.y, ob.lane + 118, 40, h - (ob.lane + 118));
 
-          // To'qnashuv
-          if (ob.y < 90 && ob.y > 40) {
-            if (st.posY < ob.lane || st.posY > ob.lane + 110) {
+          ctx.fillStyle = selectedGame.accent;
+          ctx.fillRect(ob.y - 3, ob.lane - 10, 46, 10);
+          ctx.fillRect(ob.y - 3, ob.lane + 118, 46, 10);
+
+          if (ob.y < 94 && ob.y > 48) {
+            if (st.posY - 12 < ob.lane || st.posY + 12 > ob.lane + 118) {
+              spawnBurst(78, st.posY, "#f43f5e", 22);
               setGameOver(true);
               return;
             }
           }
 
-          if (ob.y < -40) {
+          if (ob.y < -45) {
             st.obstacles.splice(i, 1);
             st.score += 20;
             setScore(st.score);
           }
         }
 
-        // Dron / Vertolyot
-        ctx.fillStyle = selectedGame.accent;
-        ctx.beginPath();
-        ctx.arc(70, st.posY, 14, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.save();
+        ctx.shadowColor = selectedGame.accent;
+        ctx.shadowBlur = 16;
 
-        // Parraklar
-        ctx.strokeStyle = "#ffffff";
+        const rotorHalfW = 8 + Math.abs(Math.sin(frame * 0.45)) * 20;
+        ctx.strokeStyle = "#f8fafc";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(50, st.posY - 18);
-        ctx.lineTo(90, st.posY - 18);
+        ctx.moveTo(78 - rotorHalfW, st.posY - 18);
+        ctx.lineTo(78 + rotorHalfW, st.posY - 18);
         ctx.stroke();
 
-        if (st.posY > h || st.posY < 0) {
+        const droneGrad = ctx.createLinearGradient(58, st.posY - 12, 98, st.posY + 12);
+        droneGrad.addColorStop(0, "#ffffff");
+        droneGrad.addColorStop(0.5, selectedGame.accent);
+        droneGrad.addColorStop(1, "#581c87");
+        ctx.fillStyle = droneGrad;
+        ctx.beginPath();
+        ctx.roundRect(58, st.posY - 12, 40, 24, 10);
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.arc(88, st.posY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (st.posY > h - 14 || st.posY < 14) {
           setGameOver(true);
           return;
         }
       }
 
-      // 4. SHOOTING TYPE (SNIPER / OʻQ OTISH)
+      // 4. SHOOTING (SNAYPER / NISHON)
       else if (selectedGame.type === "shooting") {
-        ctx.fillStyle = "#1e1b4b";
+        const rangeGrad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, w * 0.75);
+        rangeGrad.addColorStop(0, "#1e1b4b");
+        rangeGrad.addColorStop(1, "#090d16");
+        ctx.fillStyle = rangeGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Harakatlanuvchi nishonlar
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        for (let gx = 40; gx < w; gx += 40) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 40; gy < h; gy += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
         st.targets.forEach((t) => {
           t.x += t.dx;
           t.y += t.dy;
-          if (t.x < 30 || t.x > w - 30) t.dx *= -1;
-          if (t.y < 30 || t.y > h - 80) t.dy *= -1;
+          if (t.x < t.r + 14 || t.x > w - t.r - 14) t.dx *= -1;
+          if (t.y < t.r + 14 || t.y > h - t.r - 14) t.dy *= -1;
 
+          ctx.save();
+          ctx.shadowColor = "#ef4444";
+          ctx.shadowBlur = 14;
           ctx.fillStyle = "#ef4444";
           ctx.beginPath();
           ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
@@ -599,27 +856,52 @@ export default function Home() {
 
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(t.x, t.y, t.r * 0.6, 0, Math.PI * 2);
+          ctx.arc(t.x, t.y, t.r * 0.62, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = "#ef4444";
           ctx.beginPath();
-          ctx.arc(t.x, t.y, t.r * 0.2, 0, Math.PI * 2);
+          ctx.arc(t.x, t.y, t.r * 0.28, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         });
 
-        // Mo'ljal (Crosshair)
         const cx = st.crosshairX;
         const cy = st.crosshairY;
-        ctx.strokeStyle = "#22c55e";
-        ctx.lineWidth = 2;
+        ctx.save();
+        ctx.shadowColor = "#22c55e";
+        ctx.shadowBlur = 12;
+        ctx.strokeStyle = "#4ade80";
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-        ctx.moveTo(cx - 26, cy);
-        ctx.lineTo(cx + 26, cy);
-        ctx.moveTo(cx, cy - 26);
-        ctx.lineTo(cx, cy + 26);
+        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.moveTo(cx - 28, cy);
+        ctx.lineTo(cx - 9, cy);
+        ctx.moveTo(cx + 9, cy);
+        ctx.lineTo(cx + 28, cy);
+        ctx.moveTo(cx, cy - 28);
+        ctx.lineTo(cx, cy - 9);
+        ctx.moveTo(cx, cy + 9);
+        ctx.lineTo(cx, cy + 28);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      // Zarralar (particles)
+      for (let i = st.particles.length - 1; i >= 0; i--) {
+        const p = st.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 1;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / 30);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if (p.life <= 0) {
+          st.particles.splice(i, 1);
+        }
       }
 
       animId = window.requestAnimationFrame(loop);
@@ -630,6 +912,7 @@ export default function Home() {
     return () => {
       window.cancelAnimationFrame(animId);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
     };
   }, [activeTab, gameOver, selectedGame]);
 
@@ -649,8 +932,8 @@ export default function Home() {
             </h1>
             <p className="text-xs text-slate-400">
               {lang === "uz"
-                ? "20 ta Interaktiv va Har xil Mexanikali O'yinlar"
-                : "20 Unique Interactive Games"}
+                ? "20 ta Yorug'lik va Effektli O'yinlar"
+                : "20 Glowing & Action-Packed Games"}
             </p>
           </div>
         </div>
@@ -707,26 +990,26 @@ export default function Home() {
         </div>
       </header>
 
-      {/* HERO MAIN */}
+      {/* MAIN */}
       <main className="max-w-6xl mx-auto px-6 py-8 flex-1 flex flex-col items-center z-10 w-full">
         <div className="text-center max-w-3xl mb-7">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-4">
             <span>
               {lang === "uz"
-                ? "🎮 20 ta O'yin: Taksi, Raketa, Snayper, Dron, Kema va boshqalar!"
-                : "🎮 20 Games: Taxi, Rocket, Sniper, Drone, Ship & more!"}
+                ? "🎮 20 ta O'yin: Taksi, Raketa, Snayper, Dron, Kema • 1–5 Tekin, 6–20 Pullik"
+                : "🎮 20 Games: Taxi, Rocket, Sniper, Drone, Ship • #1–#5 Free, #6–#20 Paid"}
             </span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-3 bg-gradient-to-r from-white via-slate-200 to-purple-200 bg-clip-text text-transparent leading-tight">
             {lang === "uz"
-              ? "20 ta Har xil Grafika va Boshqaruvli O'yinlar!"
-              : "20 Unique Graphical & Interactive Games!"}
+              ? "20 ta Yorug'lik va Effektli O'yinlar!"
+              : "20 Glowing & Action-Packed Games!"}
           </h2>
 
           <p className="text-slate-400 text-sm sm:text-base">
             {lang === "uz"
-              ? "Dastlabki 5 ta o'yin TEKIN, 6–20-o'yinlar 3 Kredit evaziga ochiladi."
+              ? "1–5-o'yinlar TEKIN, 6–20-o'yinlar 3 Kredit evaziga ochiladi."
               : "First 5 games FREE, #6–#20 unlock for 3 Credits."}
           </p>
         </div>
@@ -737,7 +1020,6 @@ export default function Home() {
           </div>
         )}
 
-        {/* 20 TA HAR XIL MEXANIKALI O'YIN KARTASI */}
         <section className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {GAMES_CATALOG.map((game) => {
             const isFree = game.id <= 5 || unlockedGameIds.includes(game.id);
@@ -779,9 +1061,7 @@ export default function Home() {
                 </div>
 
                 <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
-                  <span className="capitalize text-purple-300 font-bold">
-                    {game.type} mode
-                  </span>
+                  <span className="uppercase text-purple-300 font-bold">{game.type}</span>
                   <span className="font-bold text-emerald-400">
                     {lang === "uz" ? "O'ynash ➡️" : "Play ➡️"}
                   </span>
@@ -792,7 +1072,7 @@ export default function Home() {
         </section>
       </main>
 
-      {/* MODALS: HAR XIL BOSHQRUVDAGI O'YIN MAYDONI */}
+      {/* MODALS */}
       {activeTab && (
         <div className="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-purple-500/40 rounded-3xl p-6 max-w-2xl w-full shadow-2xl relative my-auto max-h-[90vh] overflow-y-auto">
@@ -812,7 +1092,9 @@ export default function Home() {
                       {lang === "uz" ? selectedGame.titleUz : selectedGame.titleEn}
                     </h3>
                     <p className="text-xs text-purple-300 font-bold">
-                      {selectedGame.type.toUpperCase()} GAMEPLAY
+                      {selectedGame.type === "lander"
+                        ? `${lang === "uz" ? "Yonilg'i" : "Fuel"}: ${fuel}%`
+                        : selectedGame.type.toUpperCase()}
                     </p>
                   </div>
                   <div className="text-sm font-extrabold text-emerald-400">
@@ -823,8 +1105,8 @@ export default function Home() {
                 <div className="w-full flex justify-center bg-slate-950 rounded-2xl p-3 border border-white/10">
                   <canvas
                     ref={canvasRef}
-                    width={360}
-                    height={380}
+                    width={380}
+                    height={360}
                     className="rounded-xl border border-slate-800 max-w-full"
                   />
                 </div>
@@ -833,11 +1115,11 @@ export default function Home() {
                   <div className="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/40 flex items-center justify-between gap-3 flex-wrap">
                     <span className="text-xs font-bold text-rose-200">
                       {lang === "uz"
-                        ? `O'yin yakunlandi! Yig'ilgan ball: ${score}`
-                        : `Game Over! Final score: ${score}`}
+                        ? `O'yin yakunlandi! Ball: ${score}`
+                        : `Game Over! Score: ${score}`}
                     </span>
                     <button
-                      onClick={restartGame}
+                      onClick={resetEngineState}
                       className="px-4 py-2 bg-emerald-500 text-slate-950 font-extrabold rounded-xl text-xs"
                     >
                       {lang === "uz" ? "Qayta boshlash" : "Play Again"}
@@ -845,7 +1127,6 @@ export default function Home() {
                   </div>
                 )}
 
-                {/* TURIGA MOS MASUS TUGMALAR */}
                 {(selectedGame.type === "driving" || selectedGame.type === "sea") && (
                   <div className="flex gap-2 justify-center">
                     <button
@@ -873,76 +1154,120 @@ export default function Home() {
                   </div>
                 )}
 
-                {(selectedGame.type === "lander" || selectedGame.type === "flappy") && (
+                {selectedGame.type === "lander" && (
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => {
+                        gameStateRef.current.velX = Math.max(
+                          -4.8,
+                          gameStateRef.current.velX - 1.7
+                        );
+                      }}
+                      className="py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-extrabold text-xs"
+                    >
+                      ⬅️ {lang === "uz" ? "Chapga" : "Left"}
+                    </button>
+                    <button
+                      onMouseDown={() => {
+                        gameStateRef.current.thrusting = true;
+                        gameStateRef.current.velY = Math.max(
+                          -6.4,
+                          gameStateRef.current.velY - 2.3
+                        );
+                        gameStateRef.current.fuel = Math.max(
+                          0,
+                          gameStateRef.current.fuel - 2
+                        );
+                        setFuel(gameStateRef.current.fuel);
+                      }}
+                      onMouseUp={() => {
+                        gameStateRef.current.thrusting = false;
+                      }}
+                      onClick={() => {
+                        gameStateRef.current.velY = Math.max(
+                          -6.4,
+                          gameStateRef.current.velY - 2.3
+                        );
+                        spawnBurst(
+                          gameStateRef.current.posX,
+                          gameStateRef.current.posY + 14,
+                          "#fb923c",
+                          10
+                        );
+                      }}
+                      className="py-3 bg-gradient-to-r from-sky-500 to-blue-600 rounded-xl font-extrabold text-xs"
+                    >
+                      🔥 {lang === "uz" ? "KO'TARILISH" : "THRUST"}
+                    </button>
+                    <button
+                      onClick={() => {
+                        gameStateRef.current.velX = Math.min(
+                          4.8,
+                          gameStateRef.current.velX + 1.7
+                        );
+                      }}
+                      className="py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-extrabold text-xs"
+                    >
+                      {lang === "uz" ? "O'ngga" : "Right"} ➡️
+                    </button>
+                  </div>
+                )}
+
+                {selectedGame.type === "flappy" && (
                   <button
                     onClick={() => {
                       gameStateRef.current.velY = -5.5;
+                      spawnBurst(78, gameStateRef.current.posY + 8, selectedGame.accent, 10);
                     }}
                     className="w-full py-3.5 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl font-extrabold text-sm"
                   >
-                    🚀 {lang === "uz" ? "YURISH / SAKRASH (UP)" : "THRUST / JUMP"}
+                    🚁 {lang === "uz" ? "PARVOZ / KO'TARILISH" : "FLY / LIFT"}
                   </button>
                 )}
 
                 {selectedGame.type === "shooting" && (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-3 gap-2">
-                      <div></div>
-                      <button
-                        onClick={() => {
-                          gameStateRef.current.crosshairY = Math.max(
-                            30,
-                            gameStateRef.current.crosshairY - 20
-                          );
-                        }}
-                        className="py-2 bg-slate-800 rounded-xl text-xs font-bold"
-                      >
-                        ⬆️
-                      </button>
-                      <div></div>
-                      <button
-                        onClick={() => {
-                          gameStateRef.current.crosshairX = Math.max(
-                            30,
-                            gameStateRef.current.crosshairX - 20
-                          );
-                        }}
-                        className="py-2 bg-slate-800 rounded-xl text-xs font-bold"
-                      >
-                        ⬅️
-                      </button>
-                      <button
-                        onClick={() => {
-                          const st = gameStateRef.current;
-                          st.targets.forEach((t) => {
-                            const dist = Math.hypot(
-                              t.x - st.crosshairX,
-                              t.y - st.crosshairY
-                            );
-                            if (dist < t.r + 14) {
-                              st.score += 50;
-                              setScore(st.score);
-                              t.x = Math.random() * 260 + 50;
-                              t.y = Math.random() * 180 + 40;
-                            }
-                          });
-                        }}
-                        className="py-2 bg-rose-600 rounded-xl text-xs font-extrabold text-white"
-                      >
-                        🎯 OTISH
-                      </button>
-                      <button
-                        onClick={() => {
-                          gameStateRef.current.crosshairX = Math.min(
-                            330,
-                            gameStateRef.current.crosshairX + 20
-                          );
-                        }}
-                        className="py-2 bg-slate-800 rounded-xl text-xs font-bold"
-                      >
-                        ➡️
-                      </button>
-                    </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div></div>
+                    <button
+                      onClick={() => {
+                        gameStateRef.current.crosshairY = Math.max(
+                          30,
+                          gameStateRef.current.crosshairY - 22
+                        );
+                      }}
+                      className="py-2.5 bg-slate-800 rounded-xl text-xs font-bold"
+                    >
+                      ⬆️
+                    </button>
+                    <div></div>
+                    <button
+                      onClick={() => {
+                        gameStateRef.current.crosshairX = Math.max(
+                          30,
+                          gameStateRef.current.crosshairX - 22
+                        );
+                      }}
+                      className="py-2.5 bg-slate-800 rounded-xl text-xs font-bold"
+                    >
+                      ⬅️
+                    </button>
+                    <button
+                      onClick={fireShotAtCrosshair}
+                      className="py-2.5 bg-rose-600 hover:bg-rose-500 rounded-xl text-xs font-extrabold text-white"
+                    >
+                      🎯 {lang === "uz" ? "OTISH" : "FIRE"}
+                    </button>
+                    <button
+                      onClick={() => {
+                        gameStateRef.current.crosshairX = Math.min(
+                          350,
+                          gameStateRef.current.crosshairX + 22
+                        );
+                      }}
+                      className="py-2.5 bg-slate-800 rounded-xl text-xs font-bold"
+                    >
+                      ➡️
+                    </button>
                   </div>
                 )}
               </div>
